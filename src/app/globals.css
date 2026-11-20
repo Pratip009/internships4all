@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    @apply bg-marigold text-ink;
+  }
+  :focus-visible {
+    outline: 2px solid theme("colors.sky.DEFAULT");
+    outline-offset: 2px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .prose-brand {
+    @apply max-w-[68ch] text-[16px] leading-[1.7] text-ink-soft;
+  }
+  .prose-brand h1, .prose-brand h2 {
+    @apply mb-3 mt-10 font-display text-2xl font-bold tracking-[-0.02em] text-ink;
+  }
+  .prose-brand h3 {
+    @apply mb-2 mt-8 font-display text-xl font-semibold text-ink;
+  }
+  .prose-brand p { @apply mb-5; }
+  .prose-brand ul { @apply mb-5 list-disc space-y-1.5 pl-5; }
+  .prose-brand ol { @apply mb-5 list-decimal space-y-1.5 pl-5; }
+  .prose-brand a { @apply font-medium text-sky underline underline-offset-4; }
+  .prose-brand blockquote { @apply my-6 border-l-4 border-marigold pl-4 italic text-ink; }
+  .prose-brand img { @apply my-6 rounded-panel; }
+  .prose-brand code { @apply rounded bg-paper-sunk px-1.5 py-0.5 text-[0.9em]; }
+  .prose-brand strong { @apply font-semibold text-ink; }
+
+  /* Highlighter mark — the brand's accent gesture. */
+  .mark {
+    background: linear-gradient(180deg, transparent 58%, theme("colors.marigold.DEFAULT") 58%, theme("colors.marigold.DEFAULT") 92%, transparent 92%);
+    padding: 0 0.08em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

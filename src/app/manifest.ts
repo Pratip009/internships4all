@@ -1,0 +1,17 @@
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "Internships4all",
+    short_name: "Internships4all",
+    description: "Internships for every student, everywhere.",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#F5F6FA",
+    theme_color: "#16213E",
+    icons: [
+      { src: "/brand/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+    ],
+  };
+}
