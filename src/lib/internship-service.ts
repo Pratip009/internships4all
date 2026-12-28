@@ -1,6 +1,7 @@
 import "server-only";
 import { Internship, StudentProfile, Notification, Company } from "@/lib/models";
 import { escapeRegex, slugify, uniqueSuffix } from "@/lib/utils";
+import { fieldAndParent } from "@/lib/taxonomy-defaults";
 
 export async function uniqueInternshipSlug(title: string, companyName: string, excludeId?: string) {
   const base = slugify(`${title} ${companyName}`) || "internship";
@@ -17,7 +18,7 @@ export async function alertMatchingStudents(internshipId: string) {
   const company = await Company.findById(i.company).select("name").lean();
   const or = [];
   if (i.skills?.length) or.push({ skills: { $in: i.skills.map((s) => new RegExp(`^${escapeRegex(s)}$`, "i")) } });
-  if (i.category) or.push({ "preferences.categories": i.category });
+  if (i.category) or.push({ "preferences.categories": { $in: fieldAndParent(i.category) } });
   if (!or.length) return;
   const students = await StudentProfile.find({ $or: or }).select("user").limit(1000).lean();
   if (!students.length) return;

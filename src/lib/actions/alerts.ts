@@ -7,10 +7,10 @@ import { ActionError, actionUser } from "@/lib/session";
 import type { ActionState } from "@/lib/validation";
 import { safe } from "./_safe";
 
-const KEYS = ["q", "location", "mode", "pay", "minStipend", "duration", "category", "industry", "level", "company"];
+const KEYS = ["q", "location", "mode", "pay", "minStipend", "duration", "category", "industry", "level", "company", "type"];
 
 function describe(p: URLSearchParams) {
-  const parts = [p.get("q") && `“${p.get("q")}”`, ...p.getAll("category"), p.get("location"), ...p.getAll("mode").map((m) => (m === "onsite" ? "On-site" : m[0]!.toUpperCase() + m.slice(1))), p.get("pay") === "paid" && "Paid", p.get("minStipend") && `₹${p.get("minStipend")}+`].filter(Boolean);
+  const parts = [p.get("q") && `“${p.get("q")}”`, ...p.getAll("category"), p.get("location"), ...p.getAll("mode").map((m) => (m === "onsite" ? "On-site" : m[0]!.toUpperCase() + m.slice(1))), p.get("pay") === "paid" && "Paid", p.get("type") && (p.get("type") === "externship" ? "Externships" : "Internships"), p.get("minStipend") && `$${p.get("minStipend")}+/hour`].filter(Boolean);
   return (parts.join(" · ") || "All internships").slice(0, 120);
 }
 

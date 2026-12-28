@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { format } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { User, StudentProfile, Application } from "@/lib/models";
 import { PageHeader } from "@/components/layout/dash-shell";
 import { Avatar } from "@/components/ui/avatar";
@@ -40,7 +40,7 @@ export default async function Students({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHeader title="Students" description={`${all.toLocaleString("en-IN")} registered`} />
+      <PageHeader title="Students" description={`${all.toLocaleString("en-US")} registered`} />
       <Tabs current={sp.status ?? ""} params={sp} tabs={[{ key: "", label: "All", n: all }, { key: "unverified", label: "Unverified email", n: unverified }, { key: "blocked", label: "Blocked", n: blocked }]} />
       <SearchBar placeholder="Name, email, college or skill" params={sp} />
       {users.length ? (
@@ -71,7 +71,7 @@ export default async function Students({ searchParams }: { searchParams: Promise
                   <td className="max-w-[200px] truncate px-4 py-3 text-ink-soft">{prof.get(String(u._id))?.college || "—"}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{prof.get(String(u._id))?.completion ?? 0}%</td>
                   <td className="px-4 py-3 text-right tabular-nums">{appsBy.get(String(u._id)) ?? 0}</td>
-                  <td className="px-4 py-3 text-sm text-ink-muted">{format(u.createdAt, "d MMM yyyy")}</td>
+                  <td className="px-4 py-3 text-sm text-ink-muted">{fmtDate(u.createdAt, "date")}</td>
                   <td className="px-4 py-3">
                     {u.status === "blocked" ? <Badge tone="bad">Blocked</Badge> : !u.emailVerified ? <Badge tone="warn">Unverified</Badge> : <Badge tone="good">Active</Badge>}
                   </td>

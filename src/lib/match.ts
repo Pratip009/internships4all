@@ -1,3 +1,5 @@
+import { expandFields } from "./taxonomy-defaults";
+
 /**
  * How well a student fits a listing, 0–100. Deterministic and cheap, so it can run on every list render.
  *   Skills 60 · work mode & location 15 · field preference 10 · profile readiness 15
@@ -36,7 +38,7 @@ export function computeMatch(st: MatchStudent, li: MatchListing): MatchResult {
   else if (locs.some((l) => (li.location ?? "").toLowerCase().includes(l.split(",")[0]!.trim()))) place = 15;
   else if (modes.length && li.workMode && !modes.includes(li.workMode)) place = 2;
 
-  const cats = st.preferences?.categories ?? [];
+  const cats = expandFields(st.preferences?.categories ?? []);
   const field = !cats.length ? 6 : cats.includes(li.category ?? "") ? 10 : 2;
   const ready = Math.min(15, ((st.completion ?? 0) / 100) * 10 + (st.hasResume ? 5 : 0));
 

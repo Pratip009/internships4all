@@ -163,6 +163,7 @@ export async function moderateInternshipAction(internshipId: string, decision: "
     const doc = await Internship.findById(oid(internshipId)).populate<{ company: { owner: unknown; name: string } }>("company", "owner name");
     if (!doc) throw new ActionError("Listing not found.");
     if (decision !== "published" && !note.trim()) throw new ActionError("Add a reason the employer will see.");
+    if (decision === "published" && doc.stipend?.paid && doc.stipend.period !== "hour") throw new ActionError("This listing has no US hourly pay yet. Ask the employer to update it first.");
     doc.status = decision;
     doc.moderationNote = note.slice(0, 500);
     if (decision === "published") doc.publishedAt ??= new Date();

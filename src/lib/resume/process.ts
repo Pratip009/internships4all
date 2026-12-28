@@ -4,7 +4,7 @@ import { parsedResumeSchema, feedbackSchema, PARSE_TOOL_SCHEMA, type ParsedResum
 import { basicParse, basicFeedback } from "./basic";
 import { extractPdfText } from "./extract";
 
-const SYSTEM = `You extract structured data from student resumes for an Indian internship platform.
+const SYSTEM = `You extract structured data from applicant resumes for an internship and externship platform in New Jersey, USA.
 Rules:
 - Use only information present in the resume. Never invent employers, dates, grades or links. Leave fields empty when unknown.
 - The headline and about may be written by you, but only from facts in the resume.

@@ -47,7 +47,7 @@ export default async function InternshipsPage({ searchParams }: { searchParams: 
         <section aria-live="polite">
           <div className="mb-4 flex items-center justify-between gap-4">
             <p className="text-[15px] text-ink-muted">
-              <span className="font-semibold text-ink">{total.toLocaleString("en-IN")}</span> {total === 1 ? "internship" : "internships"}
+              <span className="font-semibold text-ink">{total.toLocaleString("en-US")}</span> {total === 1 ? "internship" : "internships"}
               {q && (
                 <>
                   {" "}

@@ -5,7 +5,13 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+/** The public site address. On Vercel, a missing or leftover localhost value falls back to the production domain. */
+export const appUrl = () => {
+  const set = process.env.NEXT_PUBLIC_APP_URL;
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const url = vercel && (!set || set.includes("localhost")) ? `https://${vercel}` : set || "http://localhost:3000";
+  return url.replace(/\/$/, "");
+};
 export const appName = () => process.env.NEXT_PUBLIC_APP_NAME ?? "Internships4all";
 
 export function slugify(input: string) {
@@ -28,8 +34,10 @@ export function escapeRegex(s: string) {
 
 export function formatStipend(s?: { paid?: boolean; min?: number; max?: number; period?: string } | null) {
   if (!s || !s.paid) return "Unpaid";
-  const fmt = (n: number) => "₹" + n.toLocaleString("en-IN");
-  const per = s.period === "lumpsum" ? " total" : s.period === "week" ? "/week" : "/month";
+  // Listings saved before the move to US hourly pay hold rupee amounts, so never show those as dollars.
+  if (s.period !== "hour") return "Pay to be confirmed";
+  const fmt = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+  const per = "/hour";
   if (s.min && s.max && s.max !== s.min) return `${fmt(s.min)}–${fmt(s.max)}${per}`;
   if (s.min || s.max) return `${fmt((s.min || s.max)!)}${per}`;
   return "Paid";

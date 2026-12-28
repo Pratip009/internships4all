@@ -40,7 +40,7 @@ const bullet = (l: string) => l.replace(/^[•●▪\-*–·]\s*/, "").trim();
 export function basicParse(text: string): ParsedResume {
   const sec = sections(text);
   const email = text.match(/[\w.+-]+@[\w-]+\.[\w.]+/)?.[0] ?? "";
-  const phone = text.match(/(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/)?.[0]?.replace(/[^\d+]/g, "") ?? "";
+  const phone = text.match(/(?<!\d)(?:\+?1[\s.-]?)?\(?[2-9]\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{4}(?!\d)/)?.[0]?.replace(/[^\d+]/g, "") ?? "";
   const url = (rx: RegExp) => {
     const m = text.match(rx)?.[0];
     return m ? (m.startsWith("http") ? m : `https://${m}`) : "";

@@ -14,7 +14,14 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div className="space-y-3">
           <Brand light />
-          <p className="max-w-xs text-sm leading-relaxed text-white/60">Internships with real stipends, real mentors and a clear answer on every application.</p>
+          <p className="max-w-xs text-sm leading-relaxed text-white/60">Paid internships and externships in Jersey City and Hudson County, with a clear answer on every application.</p>
+          <p className="text-sm text-white/60">
+            A{" "}
+            <a href="https://www.bhilearning.com/" target="_blank" rel="noopener" className="font-semibold text-white/80 underline hover:text-marigold">
+              BHI Learning
+            </a>{" "}
+            company
+          </p>
         </div>
         {cols.map((c) => (
           <div key={c.title}>

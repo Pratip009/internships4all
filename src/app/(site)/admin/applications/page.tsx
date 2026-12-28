@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { format } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { Application, Company, Internship } from "@/lib/models";
 import { PageHeader } from "@/components/layout/dash-shell";
 import { StatusPill } from "@/components/ui/status";
@@ -65,8 +65,8 @@ export default async function AdminApplications({ searchParams }: { searchParams
                     <span className="block max-w-[260px] truncate">{a.internship?.title ?? "Deleted listing"}</span>
                     <span className="block text-sm text-ink-muted">{a.company?.name}</span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-ink-muted">{format(a.createdAt, "d MMM yyyy")}</td>
-                  <td className="px-4 py-3 text-sm text-ink-muted">{format(a.updatedAt, "d MMM")}</td>
+                  <td className="px-4 py-3 text-sm text-ink-muted">{fmtDate(a.createdAt, "date")}</td>
+                  <td className="px-4 py-3 text-sm text-ink-muted">{fmtDate(a.updatedAt, "short")}</td>
                   <td className="px-4 py-3">
                     <StatusPill status={a.status} />
                   </td>

@@ -17,7 +17,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <p className="mb-5 text-sm text-white/70">Product Design Intern · Shortlisted</p>
           <RouteTracker status="shortlisted" timeline={[{ status: "submitted" }, { status: "viewed" }, { status: "shortlisted" }]} />
         </div>
-        <p className="relative text-sm text-white/50">Verified companies. Stipends shown upfront. Never a fee to apply.</p>
+        <p className="relative text-sm text-white/50">Verified companies. Pay shown upfront. Never a fee to apply.</p>
       </aside>
     </div>
   );

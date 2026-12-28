@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { format } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { isValidObjectId } from "mongoose";
 import { Banner, Testimonial, Faq, Page, Post } from "@/lib/models";
 import { PageHeader } from "@/components/layout/dash-shell";
@@ -31,7 +31,7 @@ async function list(kind: Kind) {
     case "page":
       return (await Page.find().sort({ slug: 1 }).lean()).map((p) => ({ id: String(p._id), title: p.title, meta: `/p/${p.slug}`, active: p.published, raw: p }));
     case "post":
-      return (await Post.find().sort({ createdAt: -1 }).lean()).map((p) => ({ id: String(p._id), title: p.title, meta: p.publishedAt ? `Published ${format(p.publishedAt, "d MMM yyyy")}` : "Draft", active: p.published, raw: p }));
+      return (await Post.find().sort({ createdAt: -1 }).lean()).map((p) => ({ id: String(p._id), title: p.title, meta: p.publishedAt ? `Published ${fmtDate(p.publishedAt, "date")}` : "Draft", active: p.published, raw: p }));
   }
 }
 

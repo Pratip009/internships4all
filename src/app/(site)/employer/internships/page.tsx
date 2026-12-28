@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { format } from "date-fns";
+import { fmtDate, fmtDay } from "@/lib/dates";
 import { Eye, Users } from "lucide-react";
 import { requireRole } from "@/lib/session";
 import { Company, Internship, Application } from "@/lib/models";
@@ -40,8 +40,8 @@ export default async function MyInternships() {
                   <span className="inline-flex items-center gap-1">
                     <Eye size={14} /> {i.views} views
                   </span>
-                  <span>Apply by {format(i.deadline, "d MMM yyyy")}</span>
-                  <span>Updated {format(i.updatedAt, "d MMM")}</span>
+                  <span>Apply by {fmtDay(i.deadline, "date")}</span>
+                  <span>Updated {fmtDate(i.updatedAt, "short")}</span>
                 </p>
                 {i.status === "rejected" && i.moderationNote && <p className="mt-1 text-sm text-rose">Reviewer: {i.moderationNote}</p>}
               </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { format } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { requireRole } from "@/lib/session";
 import { Application } from "@/lib/models";
 import { PageHeader } from "@/components/layout/dash-shell";
@@ -54,7 +54,7 @@ export default async function MyApplications({ searchParams }: { searchParams: P
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{a.internship?.title ?? "Listing removed"}</p>
                     <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-                      {a.company?.name} · Applied {format(a.createdAt, "d MMM yyyy")}
+                      {a.company?.name} · Applied {fmtDate(a.createdAt, "date")}
                       {a.unreadForStudent > 0 && <span className="rounded-full bg-marigold px-1.5 text-[11px] font-bold text-ink">{a.unreadForStudent} new message{a.unreadForStudent > 1 ? "s" : ""}</span>}
                     </p>
                   </div>

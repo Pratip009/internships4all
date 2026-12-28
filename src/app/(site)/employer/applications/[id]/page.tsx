@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidObjectId } from "mongoose";
-import { format } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { ArrowLeft, Download, ExternalLink, Mail, MapPin, Phone, GraduationCap } from "lucide-react";
 import { requireRole } from "@/lib/session";
 import { Company, Application, StudentProfile, Message, User } from "@/lib/models";
@@ -246,7 +246,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
                 existing={app.interview?.at ? { ...app.interview, at: app.interview.at.toISOString(), mode: app.interview.mode ?? undefined, link: app.interview.link ?? undefined, location: app.interview.location ?? undefined, instructions: app.interview.instructions ?? undefined, durationMins: app.interview.durationMins ?? undefined } : undefined}
               />
             )}
-            {app.interview?.at && app.status === "interview" && <p className="text-sm text-ink-muted">Interview: {format(app.interview.at, "EEE d MMM, h:mm a")}</p>}
+            {app.interview?.at && app.status === "interview" && <p className="text-sm text-ink-muted">Interview: {fmtDate(app.interview.at, "meeting")}</p>}
             <div className="border-t border-line pt-3">
               <StatusControl id={String(app._id)} status={app.status} />
             </div>
@@ -260,7 +260,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
                   <li key={String(n._id)} className="rounded-field bg-marigold-soft/50 p-3 text-sm">
                     <p className="whitespace-pre-line">{n.text}</p>
                     <p className="mt-1 text-xs text-ink-muted">
-                      {authorName.get(String(n.author)) ?? "Team"} · {format(n.at, "d MMM, h:mm a")}
+                      {authorName.get(String(n.author)) ?? "Team"} · {fmtDate(n.at, "dateTime")}
                     </p>
                   </li>
                 ))}
@@ -278,7 +278,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
                     <StatusPill status={t.status ?? ""} />
                     {t.note && <span className="mt-1 block text-ink-muted">“{t.note}”</span>}
                   </span>
-                  <span className="shrink-0 text-ink-muted">{format(t.at, "d MMM")}</span>
+                  <span className="shrink-0 text-ink-muted">{fmtDate(t.at, "short")}</span>
                 </li>
               ))}
             </ol>

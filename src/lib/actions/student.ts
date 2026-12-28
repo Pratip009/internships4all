@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { isValidObjectId } from "mongoose";
 import { connectDB } from "@/lib/db";
 import { StudentProfile, Internship, Application, User, Company } from "@/lib/models";
+import { siteToday } from "@/lib/dates";
 import { ActionError, actionUser } from "@/lib/session";
 import { profileCompletion } from "@/lib/profile";
 import { notify } from "@/lib/notify";
@@ -129,9 +130,7 @@ export async function applyAction(internshipId: string, _: ActionState, fd: Form
 
     const internship = await Internship.findById(internshipId);
     if (!internship || internship.status !== "published") throw new ActionError("This internship is no longer accepting applications.");
-    const endOfDeadline = new Date(internship.deadline);
-    endOfDeadline.setHours(23, 59, 59, 999);
-    if (endOfDeadline < new Date()) throw new ActionError("The deadline for this internship has passed.");
+    if (internship.deadline < siteToday()) throw new ActionError("The deadline for this internship has passed.");
     if (await Application.exists({ internship: internship._id, student: me.id })) throw new ActionError("You've already applied to this internship.");
 
     const profile = await StudentProfile.findOne({ user: me.id }).select("+resume.text").lean();

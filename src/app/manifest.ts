@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Internships4all",
     short_name: "Internships4all",
-    description: "Internships for every student, everywhere.",
+    description: "Internships and externships in Hudson County, New Jersey.",
     start_url: "/",
     display: "standalone",
     background_color: "#F5F6FA",

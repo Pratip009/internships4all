@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/session";
 import { Internship, StudentProfile, Application } from "@/lib/models";
+import { siteToday } from "@/lib/dates";
 import { LIST_FIELDS } from "@/lib/queries/internships";
 import { PageHeader } from "@/components/layout/dash-shell";
 import { InternshipRow, ListingList } from "@/components/internship-row";
@@ -19,8 +20,7 @@ export default async function Saved() {
     Application.find({ student: user.id, internship: { $in: ids } }).select("internship").lean(),
   ]);
   const appliedSet = new Set(applied.map((a) => String(a.internship)));
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
+  const now = siteToday();
   const open = items.filter((i) => i.status === "published" && i.deadline >= now).sort((a, b) => +a.deadline - +b.deadline);
   const closed = items.filter((i) => !open.includes(i));
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidObjectId } from "mongoose";
-import { format } from "date-fns";
+import { fmtDate, fmtDay } from "@/lib/dates";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Internship, Application, Report } from "@/lib/models";
 import { ListingStatus, StatusPill } from "@/components/ui/status";
@@ -53,10 +53,11 @@ export default async function AdminInternship({ params }: { params: Promise<{ id
       <Section title="Listing details">
         <dl className="grid gap-4 rounded-panel border border-line bg-paper-raised p-5 sm:grid-cols-3">
           {[
-            ["Stipend", formatStipend(i.stipend)],
+            ["Type", i.jobType === "externship" ? "Externship" : "Internship"],
+            ["Pay", formatStipend(i.stipend)],
             ["Duration", `${i.durationMonths} months`],
             ["Mode", `${i.workMode}${i.location ? ` · ${i.location}` : ""}`],
-            ["Deadline", format(i.deadline, "d MMM yyyy")],
+            ["Deadline", fmtDay(i.deadline, "date")],
             ["Openings", String(i.openings)],
             ["Views / applicants", `${i.views} / ${i.applicationsCount}`],
           ].map(([k, v]) => (
@@ -102,7 +103,7 @@ export default async function AdminInternship({ params }: { params: Promise<{ id
               <Link href={`/admin/applications/${a._id}`} className="flex items-center justify-between px-4 py-3 hover:bg-paper">
                 <span>
                   <span className="block font-medium">{a.snapshot?.name}</span>
-                  <span className="text-sm text-ink-muted">{format(a.createdAt, "d MMM yyyy")}</span>
+                  <span className="text-sm text-ink-muted">{fmtDate(a.createdAt, "date")}</span>
                 </span>
                 <StatusPill status={a.status} />
               </Link>

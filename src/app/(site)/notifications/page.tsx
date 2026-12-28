@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { format, isToday, isYesterday } from "date-fns";
+import { fmtDate, relativeDay } from "@/lib/dates";
 import { requireUser } from "@/lib/session";
 import { Notification } from "@/lib/models";
 import { EmptyState } from "@/components/ui/empty";
@@ -23,7 +23,7 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
   ]);
   const groups = new Map<string, typeof items>();
   for (const n of items) {
-    const k = isToday(n.createdAt) ? "Today" : isYesterday(n.createdAt) ? "Yesterday" : format(n.createdAt, "d MMMM yyyy");
+    const k = relativeDay(n.createdAt) ?? fmtDate(n.createdAt, "long");
     groups.set(k, [...(groups.get(k) ?? []), n]);
   }
   return (
@@ -60,7 +60,7 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
                         <p className="font-medium">{n.title}</p>
                       )}
                       {n.body && <p className="mt-0.5 text-sm text-ink-muted">{n.body}</p>}
-                      <p className="mt-1 text-xs text-ink-muted">{format(n.createdAt, "h:mm a")}</p>
+                      <p className="mt-1 text-xs text-ink-muted">{fmtDate(n.createdAt, "time")}</p>
                     </div>
                     <NotificationActions id={String(n._id)} read={n.read} />
                   </li>

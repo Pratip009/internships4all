@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Sparkles, Loader2 } from "lucide-react";
 import { draftListingAction } from "@/lib/actions/ai";
@@ -13,14 +13,15 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormMessage } from "@/components/ui/form-message";
 import { useActionToast } from "@/components/ui/use-action-toast";
-import { DURATIONS } from "@/lib/constants";
+import { DURATIONS, JOB_TYPES, MAX_HOURLY_PAY, MIN_HOURLY_PAY } from "@/lib/constants";
+import { siteDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 type Q = { _id?: string; prompt: string; required: boolean; kind: "short" | "long" | "yesno" };
 export type InternshipFormValues = {
   title: string; summary: string; description: string; responsibilities: string; requirements: string; perks: string; qualifications: string;
-  category: string; industry: string; experienceLevel: string; workMode: string; location: string; openings: number; durationMonths: number;
-  startDate: string; paid: "yes" | "no"; stipendMin: number; stipendMax: number; stipendPeriod: string; deadline: string; skills: string[]; questions: Q[];
+  category: string; industry: string; jobType: string; experienceLevel: string; workMode: string; location: string; openings: number; durationMonths: number;
+  startDate: string; paid: "yes" | "no"; stipendMin: number; stipendMax: number; deadline: string; skills: string[]; questions: Q[];
 };
 
 const SKILL_SUGGESTIONS = ["Communication", "JavaScript", "React", "Python", "Figma", "Excel", "SQL", "Content writing", "SEO", "Social media", "Data analysis", "Node.js"];
@@ -49,11 +50,19 @@ export function InternshipForm({
   const [mode, setMode] = useState(initial.workMode);
   const [paid, setPaid] = useState(initial.paid);
   const fe = state.fieldErrors ?? {};
-  const today = new Date().toISOString().slice(0, 10);
+  const today = siteDay();
   const live = status === "published";
 
   const section = "space-y-5 border-t border-line pt-8";
   const formRef = useRef<HTMLFormElement>(null);
+  // React resets a form after its action runs, which would wipe the listing when there's an error to fix.
+  // It has to be a native listener: React's own onReset doesn't fire for that reset.
+  useEffect(() => {
+    const form = formRef.current;
+    const keep = (e: Event) => e.preventDefault();
+    form?.addEventListener("reset", keep);
+    return () => form?.removeEventListener("reset", keep);
+  }, []);
   const [aiOpen, setAiOpen] = useState(false);
   const [notes, setNotes] = useState("");
   const [drafting, startDraft] = useTransition();
@@ -90,7 +99,7 @@ export function InternshipForm({
       <Dialog open={aiOpen} onClose={() => setAiOpen(false)} title="Draft this listing with AI">
         <div className="space-y-4">
           <Textarea label="Anything specific?" optional rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1500} placeholder="e.g. Work on our React Native app, weekly mentor 1:1s, must know basic JavaScript" />
-          <p className="text-sm text-ink-muted">This fills the fields below. Existing text in those fields will be replaced. Stipend, dates and location stay as you set them.</p>
+          <p className="text-sm text-ink-muted">This fills the fields below. Existing text in those fields will be replaced. Pay, dates and location stay as you set them.</p>
           <Button className="w-full" onClick={draft} disabled={drafting}>
             {drafting ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} {drafting ? "Writing…" : "Write draft"}
           </Button>
@@ -100,8 +109,15 @@ export function InternshipForm({
       <input type="hidden" name="questions" value={JSON.stringify(questions)} />
 
       <div className="space-y-5">
-        <Input name="title" label="Internship title" required defaultValue={initial.title} maxLength={120} placeholder="Frontend Developer Intern" error={fe.title} />
-        <Input name="summary" label="One-line summary" optional defaultValue={initial.summary} maxLength={240} placeholder="Build customer-facing features in React with our product team." hint="Shown in search results." />
+        <Select name="jobType" label="Type" defaultValue={initial.jobType} hint="Choose Externship for supervised hours that are part of a training program.">
+          {JOB_TYPES.map((t) => (
+            <option key={t.value} value={t.value}>
+              {t.label}
+            </option>
+          ))}
+        </Select>
+        <Input name="title" label="Title" required defaultValue={initial.title} maxLength={120} placeholder="Medical Assistant Extern" error={fe.title} />
+        <Input name="summary" label="One-line summary" optional defaultValue={initial.summary} maxLength={240} placeholder="Support patient intake and vitals at our Journal Square clinic." hint="Shown in search results." />
         <div className="grid gap-5 sm:grid-cols-2">
           <Select name="category" label="Field" required defaultValue={initial.category} error={fe.category}>
             <option value="" disabled>
@@ -124,7 +140,7 @@ export function InternshipForm({
         <Textarea name="description" label="Description" required rows={8} defaultValue={initial.description} maxLength={8000} error={fe.description} hint="What the intern will work on, who they'll work with and what they'll learn." />
         <Textarea name="responsibilities" label="Responsibilities" optional rows={5} defaultValue={initial.responsibilities} hint="One per line." />
         <Textarea name="requirements" label="Requirements" optional rows={5} defaultValue={initial.requirements} hint="One per line." />
-        <Textarea name="qualifications" label="Education or eligibility" optional rows={2} defaultValue={initial.qualifications} placeholder="Open to 2nd–4th year B.Tech/BCA students" />
+        <Textarea name="qualifications" label="Education or eligibility" optional rows={2} defaultValue={initial.qualifications} placeholder="Open to current college students and training program graduates" />
         <div>
           <p className="mb-1.5 text-sm font-semibold">Skills</p>
           <TagInput value={skills} onChange={setSkills} suggestions={SKILL_SUGGESTIONS} max={25} invalid={!!fe.skills} placeholder="Add skills students should have" />
@@ -148,7 +164,7 @@ export function InternshipForm({
           {fe.workMode && <p className="mt-1.5 text-sm text-rose">{fe.workMode}</p>}
         </fieldset>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Input name="location" label={mode === "remote" ? "Location" : "City"} optional={mode === "remote"} defaultValue={initial.location} list="int-loc" placeholder={mode === "remote" ? "Remote (India)" : "Bengaluru"} error={fe.location} />
+          <Input name="location" label={mode === "remote" ? "Location" : "City"} optional={mode === "remote"} defaultValue={initial.location} list="int-loc" placeholder={mode === "remote" ? "Remote" : "Journal Square, Jersey City"} error={fe.location} />
           <datalist id="int-loc">
             {locations.map((l) => (
               <option key={l} value={l} />
@@ -168,7 +184,7 @@ export function InternshipForm({
       </div>
 
       <div className={section}>
-        <h2 className="font-display text-lg font-semibold">Stipend</h2>
+        <h2 className="font-display text-lg font-semibold">Pay</h2>
         <div className="flex gap-5">
           {[["yes", "Paid"], ["no", "Unpaid"]].map(([v, l]) => (
             <label key={v} className="flex items-center gap-2 text-[15px] font-medium">
@@ -177,17 +193,12 @@ export function InternshipForm({
           ))}
         </div>
         {paid === "yes" ? (
-          <div className="grid gap-5 sm:grid-cols-3">
-            <Input name="stipendMin" label="Minimum (₹)" type="number" min={0} step={500} defaultValue={initial.stipendMin || ""} error={fe.stipendMin} />
-            <Input name="stipendMax" label="Maximum (₹)" type="number" min={0} step={500} optional defaultValue={initial.stipendMax || ""} error={fe.stipendMax} />
-            <Select name="stipendPeriod" label="Per" defaultValue={initial.stipendPeriod}>
-              <option value="month">Month</option>
-              <option value="week">Week</option>
-              <option value="lumpsum">Whole internship</option>
-            </Select>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Input name="stipendMin" label="From ($ per hour)" type="number" min={MIN_HOURLY_PAY} max={MAX_HOURLY_PAY} step="0.01" defaultValue={initial.stipendMin || ""} error={fe.stipendMin} />
+            <Input name="stipendMax" label="To ($ per hour)" type="number" min={MIN_HOURLY_PAY} max={MAX_HOURLY_PAY} step="0.01" optional defaultValue={initial.stipendMax || ""} error={fe.stipendMax} />
           </div>
         ) : (
-          <p className="rounded-field bg-marigold-soft px-3.5 py-2.5 text-sm text-[#5C4500]">Paid listings get far more applicants. Unpaid internships must not ask students for any payment.</p>
+          <p className="rounded-field bg-marigold-soft px-3.5 py-2.5 text-sm text-[#5C4500]">Post unpaid roles only for academic credit or at a nonprofit. Unpaid internships at for-profit companies can break US wage law. Never ask applicants for payment.</p>
         )}
       </div>
 

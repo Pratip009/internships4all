@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidObjectId } from "mongoose";
-import { format } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { ArrowLeft, FileText } from "lucide-react";
 import { User, StudentProfile, Application } from "@/lib/models";
 import { Avatar } from "@/components/ui/avatar";
@@ -36,8 +36,8 @@ export default async function AdminStudent({ params }: { params: Promise<{ id: s
           <p className="mt-2 flex flex-wrap gap-2">
             {u.status === "blocked" ? <Badge tone="bad">Blocked{u.blockedReason && `: ${u.blockedReason}`}</Badge> : <Badge tone="good">Active</Badge>}
             <Badge tone={u.emailVerified ? "info" : "warn"}>{u.emailVerified ? "Email verified" : "Email unverified"}</Badge>
-            <Badge>Joined {format(u.createdAt, "d MMM yyyy")}</Badge>
-            {u.lastLoginAt && <Badge>Last sign-in {format(u.lastLoginAt, "d MMM")}</Badge>}
+            <Badge>Joined {fmtDate(u.createdAt, "date")}</Badge>
+            {u.lastLoginAt && <Badge>Last sign-in {fmtDate(u.lastLoginAt, "short")}</Badge>}
             <Badge>Profile {p?.completion ?? 0}%</Badge>
           </p>
         </div>
@@ -72,7 +72,7 @@ export default async function AdminStudent({ params }: { params: Promise<{ id: s
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{a.internship?.title}</span>
                   <span className="block text-sm text-ink-muted">
-                    {a.company?.name} · {format(a.createdAt, "d MMM yyyy")}
+                    {a.company?.name} · {fmtDate(a.createdAt, "date")}
                   </span>
                 </span>
                 <StatusPill status={a.status} />

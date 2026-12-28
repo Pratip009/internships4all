@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connectDB } from "@/lib/db";
@@ -20,7 +21,7 @@ export default async function StaticPage({ params }: { params: Promise<{ slug: s
   return (
     <main id="main" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <h1 className="font-display text-4xl font-bold tracking-[-0.03em]">{p.title}</h1>
-      <p className="mt-2 text-sm text-ink-muted">Last updated {p.updatedAt.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
+      <p className="mt-2 text-sm text-ink-muted">Last updated {fmtDate(p.updatedAt, "long")}</p>
       <Markdown source={p.body} className="mt-8" />
     </main>
   );

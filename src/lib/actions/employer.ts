@@ -13,7 +13,8 @@ import { uniqueInternshipSlug, alertMatchingStudents } from "@/lib/internship-se
 import { invalid, optUrl, reqStr, str, jsonField, emailField, type ActionState } from "@/lib/validation";
 import { EMPLOYER_SETTABLE, STATUS_META, type ApplicationStatus } from "@/lib/constants";
 import { appUrl } from "@/lib/utils";
-import { format } from "date-fns";
+import { MAX_HOURLY_PAY, MIN_HOURLY_PAY } from "@/lib/constants";
+import { fmtDate, fromSiteTime, siteToday } from "@/lib/dates";
 import { safe } from "./_safe";
 
 /* ---------- Company ---------- */
@@ -103,6 +104,13 @@ const lines = (max: number) =>
     .default("")
     .transform((v) => v.split("\n").map((l) => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean).slice(0, max));
 
+const hourlyPay = z.coerce
+  .number()
+  .min(0)
+  .max(MAX_HOURLY_PAY, "Enter an hourly amount in US dollars.")
+  .default(0)
+  .transform((n) => Math.round(n * 100) / 100);
+
 const internshipSchema = z
   .object({
     title: reqStr("Title", 120),
@@ -114,6 +122,7 @@ const internshipSchema = z
     qualifications: str(1000).default(""),
     category: reqStr("Category", 80),
     industry: str(80).default(""),
+    jobType: z.enum(["internship", "externship"]).default("internship"),
     experienceLevel: z.enum(["beginner", "intermediate", "advanced"]),
     workMode: z.enum(["remote", "onsite", "hybrid"], { message: "Choose where the intern will work." }),
     location: str(120).default(""),
@@ -121,14 +130,13 @@ const internshipSchema = z
     durationMonths: z.coerce.number().int().min(1).max(24),
     startDate: z.string().optional().default(""),
     paid: z.enum(["yes", "no"]),
-    stipendMin: z.coerce.number().int().min(0).max(10_000_000).default(0),
-    stipendMax: z.coerce.number().int().min(0).max(10_000_000).default(0),
-    stipendPeriod: z.enum(["month", "week", "lumpsum"]).default("month"),
+    stipendMin: hourlyPay,
+    stipendMax: hourlyPay,
     deadline: z.string().min(1, "Set an application deadline."),
   })
   .superRefine((v, ctx) => {
     if (v.workMode !== "remote" && !v.location) ctx.addIssue({ code: "custom", path: ["location"], message: "Add a location for on-site or hybrid roles." });
-    if (v.paid === "yes" && v.stipendMin <= 0 && v.stipendMax <= 0) ctx.addIssue({ code: "custom", path: ["stipendMin"], message: "Enter the stipend amount." });
+    if (v.paid === "yes" && v.stipendMin < MIN_HOURLY_PAY) ctx.addIssue({ code: "custom", path: ["stipendMin"], message: `Enter at least $${MIN_HOURLY_PAY} an hour, the New Jersey minimum wage.` });
     if (v.paid === "yes" && v.stipendMax && v.stipendMin > v.stipendMax) ctx.addIssue({ code: "custom", path: ["stipendMax"], message: "Maximum must be at least the minimum." });
     const d = new Date(v.deadline);
     if (Number.isNaN(d.getTime())) ctx.addIssue({ code: "custom", path: ["deadline"], message: "Enter a valid date." });
@@ -154,8 +162,7 @@ export async function saveInternshipAction(internshipId: string | null, _: Actio
     const company = await myCompany(me.id);
     const d = parsed.data;
     const deadline = new Date(d.deadline);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = siteToday();
     if (intent === "publish" && deadline < today) return { ok: false, fieldErrors: { deadline: "The deadline must be today or later." }, error: "Check the highlighted fields." };
 
     let doc = internshipId ? await Internship.findOne({ _id: internshipId, company: company._id }) : null;
@@ -171,13 +178,14 @@ export async function saveInternshipAction(internshipId: string | null, _: Actio
       skills,
       category: d.category,
       industry: d.industry || company.industry,
+      jobType: d.jobType,
       experienceLevel: d.experienceLevel,
       workMode: d.workMode,
       location: d.workMode === "remote" ? d.location || "Remote" : d.location,
       openings: d.openings,
       durationMonths: d.durationMonths,
       startDate: d.startDate ? new Date(d.startDate) : undefined,
-      stipend: d.paid === "yes" ? { paid: true, min: d.stipendMin, max: d.stipendMax || d.stipendMin, period: d.stipendPeriod } : { paid: false, min: 0, max: 0, period: "month" },
+      stipend: d.paid === "yes" ? { paid: true, min: d.stipendMin, max: d.stipendMax || d.stipendMin, period: "hour" } : { paid: false, min: 0, max: 0, period: "hour" },
       deadline,
       questions: questions.data.map((q) => ({ ...(q._id && isValidObjectId(q._id) ? { _id: q._id } : {}), prompt: q.prompt, required: q.required, kind: q.kind })),
     };
@@ -231,8 +239,8 @@ export async function setInternshipStatusAction(internshipId: string, status: "p
     if (status === "published") {
       if (company.verificationStatus !== "approved") throw new ActionError("Your company must be verified before publishing.");
       if (doc.status === "rejected") throw new ActionError("Edit the listing and submit it again — it was rejected in review.");
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+      const today = siteToday();
+      if (doc.stipend?.paid && doc.stipend.period !== "hour") throw new ActionError("Edit the listing and set the pay in US dollars per hour before publishing.");
       if (doc.deadline < today) throw new ActionError("Move the deadline to a future date before reopening.");
       const settings = await getSettings();
       const needsReview = settings.requireInternshipApproval && !settings.autoApproveVerifiedCompanies && !doc.publishedAt;
@@ -378,7 +386,6 @@ const interviewSchema = z
     link: optUrl,
     location: str(200).default(""),
     instructions: str(1500).default(""),
-    tz: z.string().max(10).default("+05:30"),
   })
   .superRefine((v, ctx) => {
     if (v.mode === "video" && !v.link) ctx.addIssue({ code: "custom", path: ["link"], message: "Add the meeting link." });
@@ -393,8 +400,7 @@ export async function scheduleInterviewAction(applicationId: string, _: ActionSt
     const { app, company } = await myApplication(me.id, applicationId);
     if (app.status === "withdrawn" || app.status === "rejected") throw new ActionError("This application is closed.");
     const d = parsed.data;
-    const tz = /^[+-]\d{2}:\d{2}$/.test(d.tz) ? d.tz : "+05:30";
-    const at = new Date(`${d.date}T${d.time}:00${tz}`);
+    const at = fromSiteTime(d.date, d.time);
     if (Number.isNaN(at.getTime()) || at < new Date()) return { ok: false, fieldErrors: { date: "Pick a time in the future." }, error: "Check the highlighted fields." };
     const rescheduled = Boolean(app.interview?.at);
     app.interview = { at, durationMins: d.durationMins, mode: d.mode, link: d.link, location: d.location, instructions: d.instructions };
@@ -403,13 +409,13 @@ export async function scheduleInterviewAction(applicationId: string, _: ActionSt
       app.timeline.push({ status: "interview", at: new Date() });
     }
     await app.save();
-    const when = format(at, "EEE d MMM yyyy, h:mm a");
+    const when = fmtDate(at, "meeting");
     const where = d.mode === "video" ? d.link : d.mode === "in-person" ? d.location : "Phone call — the employer will call you";
     await notify({
       user: app.student,
       type: "interview",
       title: `${rescheduled ? "Interview rescheduled" : "Interview invitation"}: ${app.internship.title}`,
-      body: `${company.name} — ${when} (IST)`,
+      body: `${company.name} — ${when}`,
       link: `/student/applications/${app._id}`,
       email: {
         pref: "emailStatusUpdates",
@@ -419,7 +425,7 @@ export async function scheduleInterviewAction(applicationId: string, _: ActionSt
           {
             kind: "facts",
             rows: [
-              ["When", `${when} (IST)`],
+              ["When", `${when}`],
               ["Length", `${d.durationMins} minutes`],
               ["Format", d.mode === "in-person" ? "In person" : d.mode === "video" ? "Video call" : "Phone call"],
               ["Where", where],

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { format } from "date-fns";
-import { BadgeCheck, Briefcase, CalendarDays, Clock, Globe, IndianRupee, MapPin, Users } from "lucide-react";
+import { fmtDay, siteToday } from "@/lib/dates";
+import { DEFAULT_TAXONOMY } from "@/lib/taxonomy-defaults";
+import { BadgeCheck, Briefcase, CalendarDays, Clock, Globe, DollarSign, GraduationCap, MapPin, Users } from "lucide-react";
 import { connectDB } from "@/lib/db";
 import { Internship, Application, Company } from "@/lib/models";
 import { getCurrentUser } from "@/lib/session";
@@ -39,6 +40,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
+/** "Journal Square, Jersey City" → Jersey City, NJ. The state is added only for places on our own New Jersey list. */
+function postalPlace(location: string) {
+  const known = (DEFAULT_TAXONOMY.location as readonly string[]).includes(location);
+  return known ? { addressLocality: location.split(", ").pop(), addressRegion: "NJ" } : { addressLocality: location };
+}
+
 const MODE: Record<string, string> = { remote: "Remote", onsite: "On-site", hybrid: "Hybrid" };
 const LEVEL: Record<string, string> = { beginner: "No experience needed", intermediate: "Some experience", advanced: "Experienced" };
 
@@ -70,9 +77,7 @@ export default async function InternshipPage({ params }: { params: Promise<{ slu
   const fit = student ? matcher.match(i) : undefined;
   const canQuickApply = Boolean(student && matcher.profile?.resume?.url && !i.questions.some((q) => q.required));
   const dl = deadlineLabel(i.deadline);
-  const endOfDeadline = new Date(i.deadline);
-  endOfDeadline.setHours(23, 59, 59, 999);
-  const open = i.status === "published" && endOfDeadline >= new Date();
+  const open = i.status === "published" && i.deadline >= siteToday();
   const companyLive = await Company.exists({ _id: i.company._id, suspended: false });
 
   const jsonLd = {
@@ -85,19 +90,20 @@ export default async function InternshipPage({ params }: { params: Promise<{ slu
     employmentType: "INTERN",
     hiringOrganization: { "@type": "Organization", name: i.company.name, sameAs: i.company.website || undefined },
     jobLocationType: i.workMode === "remote" ? "TELECOMMUTE" : undefined,
-    jobLocation: i.workMode !== "remote" ? { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: i.location, addressCountry: "IN" } } : undefined,
-    applicantLocationRequirements: i.workMode === "remote" ? { "@type": "Country", name: "India" } : undefined,
-    baseSalary: i.stipend?.paid
-      ? { "@type": "MonetaryAmount", currency: "INR", value: { "@type": "QuantitativeValue", minValue: i.stipend.min, maxValue: i.stipend.max, unitText: i.stipend.period === "week" ? "WEEK" : "MONTH" } }
+    jobLocation: i.workMode !== "remote" ? { "@type": "Place", address: { "@type": "PostalAddress", ...postalPlace(i.location), addressCountry: "US" } } : undefined,
+    applicantLocationRequirements: i.workMode === "remote" ? { "@type": "Country", name: "USA" } : undefined,
+    baseSalary: i.stipend?.paid && i.stipend.period === "hour"
+      ? { "@type": "MonetaryAmount", currency: "USD", value: { "@type": "QuantitativeValue", minValue: i.stipend.min, maxValue: i.stipend.max, unitText: "HOUR" } }
       : undefined,
     url: `${appUrl()}/internships/${i.slug}`,
   };
 
   const facts = [
-    { icon: IndianRupee, label: "Stipend", value: formatStipend(i.stipend) },
+    { icon: GraduationCap, label: "Type", value: i.jobType === "externship" ? "Externship" : "Internship" },
+    { icon: DollarSign, label: "Pay", value: formatStipend(i.stipend) },
     { icon: Clock, label: "Duration", value: `${i.durationMonths} ${i.durationMonths === 1 ? "month" : "months"}` },
     { icon: MapPin, label: "Where", value: i.workMode === "remote" ? "Remote" : `${MODE[i.workMode]} · ${i.location}` },
-    { icon: CalendarDays, label: "Starts", value: i.startDate ? format(i.startDate, "d MMM yyyy") : "Immediately" },
+    { icon: CalendarDays, label: "Starts", value: i.startDate ? fmtDay(i.startDate, "date") : "Immediately" },
     { icon: Users, label: "Openings", value: String(i.openings) },
     { icon: Briefcase, label: "Experience", value: LEVEL[i.experienceLevel] ?? "" },
   ];
@@ -231,7 +237,7 @@ export default async function InternshipPage({ params }: { params: Promise<{ slu
                 Status: <StatusPill status={application.status} />
               </p>
             )}
-            {user?.role === "employer" && !isOwner && <p className="mt-3 text-sm text-ink-muted">Employer accounts can't apply. Sign in with a student account to apply.</p>}
+            {user?.role === "employer" && !isOwner && <p className="mt-3 text-sm text-ink-muted">Employer accounts can't apply. Sign in with an applicant account to apply.</p>}
           </div>
 
           {fit && (

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Hire interns", description: "Post in
 
 const steps = [
   { title: "Create your company page", body: "Add your details and logo. Our team verifies every company, usually within a business day." },
-  { title: "Post an internship", body: "Describe the role, set the stipend, add screening questions. Matching students are alerted right away." },
+  { title: "Post an internship", body: "Describe the role, set the hourly pay, add screening questions. Matching students are alerted right away." },
   { title: "Review and shortlist", body: "See complete profiles, tailored resumes and answers side by side. Rate, add notes, filter by skills." },
   { title: "Interview and hire", body: "Send interview invitations with date, time and link. Candidates are emailed and notified at every step." },
 ];

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { format } from "date-fns";
+import { fmtDay, siteToday } from "@/lib/dates";
 import { Internship, Company } from "@/lib/models";
 import { PageHeader } from "@/components/layout/dash-shell";
 import { CompanyLogo } from "@/components/ui/avatar";
@@ -19,7 +19,7 @@ export default async function AdminInternships({ searchParams }: { searchParams:
   const page = toInt(sp.page, 1);
   const filter: Record<string, unknown> = {};
   if (sp.status === "featured") filter.featured = true;
-  else if (sp.status === "expired") Object.assign(filter, { status: "published", deadline: { $lt: new Date(new Date().setHours(0, 0, 0, 0)) } });
+  else if (sp.status === "expired") Object.assign(filter, { status: "published", deadline: { $lt: siteToday() } });
   else if (sp.status) filter.status = sp.status;
   if (sp.q) {
     const rx = new RegExp(escapeRegex(sp.q.slice(0, 60)), "i");
@@ -70,7 +70,7 @@ export default async function AdminInternships({ searchParams }: { searchParams:
                   </span>
                   <span className="block truncate text-sm text-ink-muted">
                     {i.company?.name}
-                    {i.company?.verificationStatus !== "approved" && " (unverified)"} · {i.applicationsCount} applicants · {i.views} views · closes {format(i.deadline, "d MMM")}
+                    {i.company?.verificationStatus !== "approved" && " (unverified)"} · {i.applicationsCount} applicants · {i.views} views · closes {fmtDay(i.deadline, "short")}
                   </span>
                 </span>
               </Link>

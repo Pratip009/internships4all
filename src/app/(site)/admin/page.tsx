@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { format, subDays } from "date-fns";
+import { subDays } from "date-fns";
+import { SITE_TZ, fmtDate, fromSiteTime, siteDay, siteToday } from "@/lib/dates";
 import { User, Company, Internship, Application, Report } from "@/lib/models";
 import { liveFilter } from "@/lib/queries/internships";
 import { PageHeader } from "@/components/layout/dash-shell";
@@ -11,22 +12,20 @@ import { STATUS_META, type ApplicationStatus } from "@/lib/constants";
 export const metadata: Metadata = { title: "Admin overview" };
 
 async function daily(model: typeof User | typeof Application, match: Record<string, unknown> = {}) {
-  const since = subDays(new Date(), 13);
-  since.setHours(0, 0, 0, 0);
+  const since = fromSiteTime(siteDay(subDays(new Date(), 13)), "00:00");
   const rows = await (model as typeof User).aggregate<{ _id: string; n: number }>([
     { $match: { ...match, createdAt: { $gte: since } } },
-    { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "Asia/Kolkata" } }, n: { $sum: 1 } } },
+    { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: SITE_TZ } }, n: { $sum: 1 } } },
   ]);
   const by = new Map(rows.map((r) => [r._id, r.n]));
   return Array.from({ length: 14 }, (_, i) => {
     const d = subDays(new Date(), 13 - i);
-    return { day: format(d, "d MMM"), n: by.get(format(d, "yyyy-MM-dd")) ?? 0 };
+    return { day: fmtDate(d, "short"), n: by.get(siteDay(d)) ?? 0 };
   });
 }
 
 export default async function AdminHome() {
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
+  const now = siteToday();
   const [students, employers, companies, internships, live, expired, pendingListings, apps, pendingCompanies, openReports, signups, appsDaily, statusAgg, topListings] = await Promise.all([
     User.countDocuments({ role: "student" }),
     User.countDocuments({ role: "employer" }),
@@ -69,12 +68,12 @@ export default async function AdminHome() {
       )}
       <StatRow
         items={[
-          { label: "Students", value: students.toLocaleString("en-IN"), href: "/admin/students" },
-          { label: "Employers", value: employers.toLocaleString("en-IN") },
-          { label: "Verified companies", value: companies.toLocaleString("en-IN"), href: "/admin/companies" },
-          { label: "Internships posted", value: internships.toLocaleString("en-IN"), href: "/admin/internships" },
+          { label: "Students", value: students.toLocaleString("en-US"), href: "/admin/students" },
+          { label: "Employers", value: employers.toLocaleString("en-US") },
+          { label: "Verified companies", value: companies.toLocaleString("en-US"), href: "/admin/companies" },
+          { label: "Internships posted", value: internships.toLocaleString("en-US"), href: "/admin/internships" },
           { label: "Live / expired", value: `${live} / ${expired}` },
-          { label: "Applications", value: apps.toLocaleString("en-IN"), href: "/admin/applications" },
+          { label: "Applications", value: apps.toLocaleString("en-US"), href: "/admin/applications" },
         ]}
       />
       <div className="mt-8 grid gap-4 md:grid-cols-2">

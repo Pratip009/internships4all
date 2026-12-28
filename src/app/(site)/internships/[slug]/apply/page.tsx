@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { connectDB } from "@/lib/db";
 import { Internship, Application, StudentProfile } from "@/lib/models";
+import { siteToday } from "@/lib/dates";
 import { requireUser } from "@/lib/session";
 import { profileCompletion } from "@/lib/profile";
 import { CompanyLogo } from "@/components/ui/avatar";
@@ -35,9 +36,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
   const existing = await Application.findOne({ internship: i._id, student: user.id }).select("_id").lean();
   if (existing) redirect(`/student/applications/${existing._id}`);
 
-  const end = new Date(i.deadline);
-  end.setHours(23, 59, 59, 999);
-  if (i.status !== "published" || end < new Date() || i.company?.suspended) {
+  if (i.status !== "published" || i.deadline < siteToday() || i.company?.suspended) {
     return (
       <main id="main" className="mx-auto max-w-xl px-4 py-20 sm:px-6">
         <h1 className="font-display text-2xl font-bold">This internship has stopped taking applications</h1>

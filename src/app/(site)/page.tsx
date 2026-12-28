@@ -11,6 +11,8 @@ import { RouteTracker } from "@/components/ui/route-tracker";
 import { ButtonLink, buttonClass } from "@/components/ui/button";
 import { CompanyLogo, Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty";
+import { MIN_ROLES_TO_SHOW_COUNT } from "@/lib/constants";
+import { expandFields } from "@/lib/taxonomy-defaults";
 import { SearchSuggest } from "@/components/search-suggest";
 
 export default async function Home() {
@@ -28,7 +30,9 @@ export default async function Home() {
   ]);
   const isStudent = user?.role === "student";
   const { saved: savedIds, match } = await studentMatcher(isStudent ? user!.id : null);
+  const showCounts = liveCount >= MIN_ROLES_TO_SHOW_COUNT;
   const countBy = new Map(catCounts.map((c) => [c._id, c.n]));
+  countBy.set("Healthcare", expandFields(["Healthcare"]).reduce((n, c) => n + (countBy.get(c) ?? 0), 0));
 
   return (
     <main id="main">
@@ -40,7 +44,7 @@ export default async function Home() {
               Find the internship that starts everything.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
-              Paid, remote and on-site roles from verified companies — and a clear answer on every application you send.
+              Paid internships and healthcare externships in Jersey City and Hudson County, from verified companies — and a clear answer on every application you send.
             </p>
 
             <form action="/internships" className="mt-9 flex max-w-2xl flex-col gap-2 rounded-panel border border-line bg-paper-raised p-2 shadow-lift sm:flex-row sm:items-center" role="search">
@@ -58,7 +62,7 @@ export default async function Home() {
 
             <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
               <span>Popular:</span>
-              {["Web development", "Data science", "UI/UX design", "Marketing"].map((t) => (
+              {["Medical assistant", "Phlebotomy", "Medical billing", "Marketing"].map((t) => (
                 <Link key={t} href={`/internships?q=${encodeURIComponent(t)}`} className="rounded-full border border-line px-3 py-1 text-ink-soft hover:border-ink/40 hover:text-ink">
                   {t}
                 </Link>
@@ -74,35 +78,43 @@ export default async function Home() {
             <div className="absolute -right-24 -top-16 h-72 w-72 rounded-full bg-marigold/25 blur-3xl" aria-hidden />
             <div className="relative rounded-[28px] border border-line bg-paper-raised p-6 shadow-lift sm:p-8">
               <div className="flex items-center gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-[12px] bg-ink font-display text-lg font-bold text-marigold">K</span>
+                <span className="flex h-12 w-12 items-center justify-center rounded-[12px] bg-ink font-display text-lg font-bold text-marigold">S</span>
                 <div>
-                  <p className="font-display text-lg font-semibold leading-tight">Frontend Developer Intern</p>
-                  <p className="text-sm text-ink-muted">Kitebird Labs · Bengaluru, hybrid</p>
+                  <p className="font-display text-lg font-semibold leading-tight">Medical Assistant Extern</p>
+                  <p className="text-sm text-ink-muted">Sample clinic · Journal Square, Jersey City</p>
                 </div>
               </div>
               <div className="mt-7">
-                <RouteTracker status="interview" animate timeline={[{ status: "submitted", at: "2026-11-02" }, { status: "viewed", at: "2026-11-03" }, { status: "shortlisted", at: "2026-11-06" }, { status: "interview", at: "2026-11-09" }]} />
+                <RouteTracker status="interview" animate timeline={[{ status: "submitted", at: "2026-11-02T12:00:00Z" }, { status: "viewed", at: "2026-11-03T12:00:00Z" }, { status: "shortlisted", at: "2026-11-06T12:00:00Z" }, { status: "interview", at: "2026-11-09T12:00:00Z" }]} />
               </div>
               <div className="mt-7 rounded-panel bg-paper p-4">
                 <p className="text-sm font-semibold text-ink">Interview on Thursday, 11:30 am</p>
                 <p className="mt-1 text-sm text-ink-muted">Video call · 30 minutes · Link in your dashboard</p>
               </div>
-              <p className="mt-5 text-sm text-ink-muted">Every application shows exactly where it stands. No more sending CVs into silence.</p>
+              <p className="mt-5 text-sm text-ink-muted">Every application shows exactly where it stands. No more sending resumes into silence.</p>
             </div>
           </div>
         </div>
         <div className="border-t border-line bg-paper-raised/60">
           <dl className="mx-auto flex max-w-7xl flex-wrap gap-x-12 gap-y-3 px-4 py-5 text-sm sm:px-6">
-            <div className="flex items-baseline gap-2">
-              <dt className="sr-only">Open internships</dt>
-              <dd className="font-display text-2xl font-bold">{liveCount.toLocaleString("en-IN")}</dd>
-              <span className="text-ink-muted">open internships</span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <dt className="sr-only">Verified companies</dt>
-              <dd className="font-display text-2xl font-bold">{companyCount.toLocaleString("en-IN")}</dd>
-              <span className="text-ink-muted">verified companies</span>
-            </div>
+            {showCounts ? (
+              <>
+                <div className="flex items-baseline gap-2">
+                  <dt className="sr-only">Open internships</dt>
+                  <dd className="font-display text-2xl font-bold">{liveCount.toLocaleString("en-US")}</dd>
+                  <span className="text-ink-muted">open roles</span>
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <dt className="sr-only">Verified companies</dt>
+                  <dd className="font-display text-2xl font-bold">{companyCount.toLocaleString("en-US")}</dd>
+                  <span className="text-ink-muted">verified companies</span>
+                </div>
+              </>
+            ) : (
+              <div className="flex items-center gap-2 text-ink-muted">
+                <BadgeCheck size={18} className="text-sky" /> Every company checked by our team
+              </div>
+            )}
             <div className="flex items-center gap-2 text-ink-muted">
               <ShieldCheck size={18} className="text-moss" /> Students never pay to apply
             </div>
@@ -140,10 +152,10 @@ export default async function Home() {
             <Link
               key={c}
               href={`/internships?category=${encodeURIComponent(c)}`}
-              className="group inline-flex items-center gap-2 rounded-full border border-line bg-paper-raised py-2 pl-4 pr-2 text-[15px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+              className="group inline-flex items-center gap-2 rounded-full border border-line bg-paper-raised px-4 py-2 text-[15px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
             >
               {c}
-              <span className="rounded-full bg-paper-sunk px-2 py-0.5 text-xs font-semibold text-ink-soft group-hover:bg-marigold group-hover:text-ink">{countBy.get(c) ?? 0}</span>
+              {showCounts && <span className="ml-1 rounded-full bg-paper-sunk px-2 py-0.5 text-xs font-semibold text-ink-soft group-hover:bg-marigold group-hover:text-ink">{countBy.get(c) ?? 0}</span>}
             </Link>
           ))}
         </div>

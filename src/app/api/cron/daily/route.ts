@@ -5,7 +5,8 @@ import { searchInternships } from "@/lib/queries/internships";
 import { sendBatch } from "@/lib/email/batch";
 import { notify } from "@/lib/notify";
 import { appUrl, escapeRegex, formatStipend } from "@/lib/utils";
-import { format } from "date-fns";
+import { fmtDay, siteToday } from "@/lib/dates";
+import { fieldAndParent } from "@/lib/taxonomy-defaults";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,8 +23,7 @@ export async function GET(req: Request) {
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return new NextResponse("Unauthorized", { status: 401 });
   await connectDB();
   const now = new Date();
-  const startToday = new Date(now);
-  startToday.setHours(0, 0, 0, 0);
+  const startToday = siteToday();
 
   // 1. Auto-close expired listings
   const expired = await Internship.find({ status: "published", deadline: { $lt: startToday } }).select("title company applicationsCount").lean();
@@ -50,7 +50,7 @@ export async function GET(req: Request) {
       const pending = closing.filter((c) => p.saved.some((s) => String(s) === String(c._id)) && !applied.has(String(c._id)));
       if (!pending.length) continue;
       await Notification.insertMany(
-        pending.map((c) => ({ user: p.user, type: "deadline", title: `Closing soon: ${c.title}`, body: `Applications close ${format(c.deadline, "d MMM")}.`, link: `/internships/${c.slug}` })),
+        pending.map((c) => ({ user: p.user, type: "deadline", title: `Closing soon: ${c.title}`, body: `Applications close ${fmtDay(c.deadline, "short")}.`, link: `/internships/${c.slug}` })),
       );
       const u = await User.findById(p.user).select("email name notificationPrefs status").lean();
       if (u && u.status === "active" && u.notificationPrefs?.emailDeadlineReminders !== false)
@@ -60,7 +60,7 @@ export async function GET(req: Request) {
           preview: "Don't miss these deadlines.",
           heading: "Saved internships closing soon",
           blocks: [
-            { kind: "facts", rows: pending.map((c) => [c.title, `Closes ${format(c.deadline, "EEE d MMM")}`] as [string, string]) },
+            { kind: "facts", rows: pending.map((c) => [c.title, `Closes ${fmtDay(c.deadline, "weekday")}`] as [string, string]) },
             { kind: "button", label: "Review saved internships", href: `${appUrl()}/student/saved` },
           ],
         });
@@ -76,7 +76,7 @@ export async function GET(req: Request) {
   const digestEmails: Parameters<typeof sendBatch>[0] = [];
   if (fresh.length) {
     const allSkills = [...new Set(fresh.flatMap((f) => f.skills ?? []))];
-    const cats = [...new Set(fresh.map((f) => f.category).filter(Boolean))];
+    const cats = [...new Set(fresh.flatMap((f) => fieldAndParent(f.category ?? "")).filter(Boolean))];
     const profiles = await StudentProfile.find({
       $or: [{ skills: { $in: allSkills.map((s) => new RegExp(`^${escapeRegex(s)}$`, "i")) } }, { "preferences.categories": { $in: cats } }],
     })
@@ -91,7 +91,7 @@ export async function GET(req: Request) {
       const u = userBy.get(String(p.user));
       if (!u) continue;
       const skills = new Set((p.skills ?? []).map((s) => s.toLowerCase()));
-      const matches = fresh.filter((f) => f.skills?.some((s) => skills.has(s.toLowerCase())) || p.preferences?.categories?.includes(f.category ?? "")).slice(0, 5);
+      const matches = fresh.filter((f) => f.skills?.some((s) => skills.has(s.toLowerCase())) || fieldAndParent(f.category ?? "").some((c) => p.preferences?.categories?.includes(c))).slice(0, 5);
       if (!matches.length) continue;
       digestEmails.push({
         to: u.email,

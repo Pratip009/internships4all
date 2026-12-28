@@ -6,6 +6,8 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
+const FILTER_KEYS = ["type", "mode", "pay", "duration", "category", "industry", "level", "location", "minStipend"];
+
 type Props = { categories: string[]; industries: string[]; locations: string[] };
 
 export function InternshipFilters({ categories, industries, locations }: Props) {
@@ -28,10 +30,13 @@ export function InternshipFilters({ categories, industries, locations }: Props) 
       (cur.includes(value) ? cur.filter((v) => v !== value) : [...cur, value]).forEach((v) => p.append(key, v));
     });
   const setOne = (key: string, value: string) => update((p) => (value ? p.set(key, value) : p.delete(key)));
-  const activeCount = ["mode", "pay", "duration", "category", "industry", "level", "location", "minStipend"].reduce((n, k) => n + sp.getAll(k).length, 0);
+  const activeCount = FILTER_KEYS.reduce((n, k) => n + sp.getAll(k).length, 0);
 
   const body = (
     <div className={cn("space-y-7 transition-opacity", pending && "opacity-60")}>
+      <Group title="Type">
+        <Segmented value={sp.get("type") ?? ""} onChange={(v) => setOne("type", v)} options={[["", "Any"], ["internship", "Internship"], ["externship", "Externship"]]} />
+      </Group>
       <Group title="Work mode">
         {[["remote", "Remote"], ["onsite", "On-site"], ["hybrid", "Hybrid"]].map(([v, l]) => (
           <Check key={v} label={l!} checked={sp.getAll("mode").includes(v!)} onChange={() => toggleMulti("mode", v!)} />
@@ -39,7 +44,7 @@ export function InternshipFilters({ categories, industries, locations }: Props) 
       </Group>
       <Group title="Location">
         <select value={sp.get("location") ?? ""} onChange={(e) => setOne("location", e.target.value)} className="h-10 w-full rounded-field border border-line bg-paper-raised px-3 text-[15px]">
-          <option value="">Any city</option>
+          <option value="">Any place</option>
           {locations.map((l) => (
             <option key={l} value={l}>
               {l}
@@ -47,7 +52,7 @@ export function InternshipFilters({ categories, industries, locations }: Props) 
           ))}
         </select>
       </Group>
-      <Group title="Stipend">
+      <Group title="Pay">
         <Segmented
           value={sp.get("pay") ?? ""}
           onChange={(v) => setOne("pay", v)}
@@ -55,9 +60,9 @@ export function InternshipFilters({ categories, industries, locations }: Props) 
         />
         <select value={sp.get("minStipend") ?? ""} onChange={(e) => setOne("minStipend", e.target.value)} className="mt-2 h-10 w-full rounded-field border border-line bg-paper-raised px-3 text-[15px]">
           <option value="">Any amount</option>
-          {[2000, 5000, 10000, 15000, 25000].map((n) => (
+          {[17, 20, 25, 30, 40].map((n) => (
             <option key={n} value={n}>
-              At least ₹{n.toLocaleString("en-IN")}/month
+              At least ${n}/hour
             </option>
           ))}
         </select>
@@ -92,7 +97,7 @@ export function InternshipFilters({ categories, industries, locations }: Props) 
         </select>
       </Group>
       {activeCount > 0 && (
-        <button type="button" onClick={() => update((p) => ["mode", "pay", "duration", "category", "industry", "level", "location", "minStipend"].forEach((k) => p.delete(k)))} className="text-sm font-semibold text-sky hover:underline">
+        <button type="button" onClick={() => update((p) => FILTER_KEYS.forEach((k) => p.delete(k)))} className="text-sm font-semibold text-sky hover:underline">
           Clear {activeCount} filter{activeCount > 1 ? "s" : ""}
         </button>
       )}
@@ -184,7 +189,7 @@ export function SortSelect() {
       >
         <option value="">Newest</option>
         <option value="deadline">Closing soon</option>
-        <option value="stipend">Highest stipend</option>
+        <option value="stipend">Highest pay</option>
       </select>
     </label>
   );

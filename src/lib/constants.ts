@@ -8,6 +8,18 @@ export const WORK_MODES = [
 ] as const;
 export type WorkMode = (typeof WORK_MODES)[number]["value"];
 
+export const JOB_TYPES = [
+  { value: "internship", label: "Internship" },
+  { value: "externship", label: "Externship" },
+] as const;
+
+/** Lowest hourly pay a paid listing can offer: New Jersey's minimum wage for most employers from January 1, 2027. Review every January. */
+export const MIN_HOURLY_PAY = 16.48;
+export const MAX_HOURLY_PAY = 500;
+
+/** The home page shows listing counts only once there are this many live roles. */
+export const MIN_ROLES_TO_SHOW_COUNT = 30;
+
 export const EXPERIENCE_LEVELS = [
   { value: "beginner", label: "No experience needed" },
   { value: "intermediate", label: "Some experience" },

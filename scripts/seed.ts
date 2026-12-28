@@ -11,6 +11,7 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { User, Settings, Taxonomy, Page, Faq, Company, Internship, StudentProfile } from "../src/lib/models";
 import { DEFAULT_TAXONOMY } from "../src/lib/taxonomy-defaults";
+import { ABOUT, contactPage, legalPage } from "./us-content";
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -42,10 +43,10 @@ async function main() {
   console.log("✓ categories, industries, cities");
 
   const pages = [
-    { slug: "about", title: "About us", body: "## Internships that start careers\n\nWe connect students across India with verified companies offering real, paid work experience.\n\nEvery company is checked by our team, stipends are shown upfront, and students **never** pay to apply." },
-    { slug: "contact", title: "Contact", body: "Questions, feedback or a problem with a listing? Email us at **support@yourdomain.com** and we'll reply within two business days.\n\nTo report a listing, use the *Report* link on its page." },
-    { slug: "privacy", title: "Privacy policy", body: "_Replace this placeholder with a policy reviewed by your legal adviser before launch._\n\n## What we collect\n\nAccount details, your profile, resumes you upload and applications you send.\n\n## Who sees it\n\nYour profile and resume are shared only with companies you apply to.\n\n## Your choices\n\nYou can edit your profile or delete your account at any time from Settings." },
-    { slug: "terms", title: "Terms & conditions", body: "_Replace this placeholder with terms reviewed by your legal adviser before launch._\n\n1. Employers must not charge students any fee.\n2. Listings must describe real roles.\n3. We may remove content or accounts that break these rules." },
+    ABOUT,
+    contactPage(process.env.SUPPORT_EMAIL, process.env.SUPPORT_PHONE),
+    legalPage("privacy", { draft: true }),
+    legalPage("terms", { draft: true }),
   ];
   for (const p of pages) await Page.updateOne({ slug: p.slug }, { $setOnInsert: p }, { upsert: true });
   console.log("✓ static pages");
@@ -74,16 +75,16 @@ async function demo() {
     (await Company.findOne({ owner: employer._id })) ??
     (await Company.create({
       owner: employer._id, name: "Kitebird Labs", slug: "kitebird-labs", tagline: "Tools for small online stores",
-      description: "Kitebird Labs builds simple storefront and inventory tools for 20,000+ small sellers across India. Interns ship real features with mentors from day one.",
-      website: "https://example.com", industry: "E-commerce", size: "51-200", location: "Bengaluru", contactEmail: "employer@demo.internships4all.test",
+      description: "Kitebird Labs builds simple storefront and inventory tools for 20,000+ small sellers across New Jersey. Interns ship real features with mentors from day one.",
+      website: "https://example.com", industry: "E-commerce", size: "51-200", location: "Downtown, Jersey City", contactEmail: "employer@demo.internships4all.test",
       verificationStatus: "approved", verifiedAt: new Date(), featured: true,
     }));
   const in30 = new Date(Date.now() + 30 * 86_400_000);
   const listings = [
-    { title: "Frontend Developer Intern", category: "Software Development", skills: ["React", "JavaScript", "CSS"], workMode: "hybrid", location: "Bengaluru", stipend: { paid: true, min: 20000, max: 25000, period: "month" } },
-    { title: "Data Analyst Intern", category: "Data Science", skills: ["SQL", "Excel", "Python"], workMode: "remote", location: "Remote", stipend: { paid: true, min: 15000, max: 15000, period: "month" } },
-    { title: "Product Design Intern", category: "Design", skills: ["Figma", "User research"], workMode: "onsite", location: "Bengaluru", stipend: { paid: true, min: 18000, max: 22000, period: "month" } },
-    { title: "Content Marketing Intern", category: "Marketing", skills: ["Content writing", "SEO", "Social media"], workMode: "remote", location: "Remote", stipend: { paid: true, min: 8000, max: 10000, period: "month" } },
+    { title: "Frontend Developer Intern", category: "Software Development", skills: ["React", "JavaScript", "CSS"], workMode: "hybrid", location: "Downtown, Jersey City", stipend: { paid: true, min: 22, max: 26, period: "hour" } },
+    { title: "Data Analyst Intern", category: "Data Science", skills: ["SQL", "Excel", "Python"], workMode: "remote", location: "Remote", stipend: { paid: true, min: 20, max: 20, period: "hour" } },
+    { title: "Product Design Intern", category: "Design", skills: ["Figma", "User research"], workMode: "onsite", location: "Downtown, Jersey City", stipend: { paid: true, min: 21, max: 24, period: "hour" } },
+    { title: "Content Marketing Intern", category: "Marketing", skills: ["Content writing", "SEO", "Social media"], workMode: "remote", location: "Remote", stipend: { paid: true, min: 18, max: 20, period: "hour" } },
   ];
   for (const l of listings) {
     const s = slug(`${l.title} kitebird labs`);
@@ -100,7 +101,7 @@ async function demo() {
   }
   if (!(await User.exists({ email: "student@demo.internships4all.test" }))) {
     const st = await User.create({ name: "Aarav Sharma", email: "student@demo.internships4all.test", password: pw, role: "student", emailVerified: new Date(), providers: ["credentials"] });
-    await StudentProfile.create({ user: st._id, headline: "3rd-year CSE student who likes building for the web", college: "College of Engineering, Pune", location: "Pune", skills: ["React", "JavaScript", "SQL"], completion: 40 });
+    await StudentProfile.create({ user: st._id, headline: "Computer science student who likes building for the web", college: "Hudson County Community College", location: "Jersey City", skills: ["React", "JavaScript", "SQL"], completion: 40 });
   }
   console.log("✓ demo data — sign in as employer@demo.internships4all.test or student@demo.internships4all.test (password DemoPass123)");
 }

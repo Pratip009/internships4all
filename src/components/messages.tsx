@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { MessageComposer } from "./message-composer";
 
@@ -19,7 +19,7 @@ export function MessageThread({ messages, viewerRole, applicationId, otherName, 
             <li key={String(m._id)} className={cn("flex", mine ? "justify-end" : "justify-start")}>
               <div className={cn("max-w-[85%] rounded-[16px] px-4 py-2.5", mine ? "rounded-br-[4px] bg-ink text-white" : "rounded-bl-[4px] bg-paper-sunk text-ink")}>
                 <p className="whitespace-pre-line text-[15px] leading-relaxed">{m.body}</p>
-                <p className={cn("mt-1 text-[11px]", mine ? "text-white/60" : "text-ink-muted")}>{format(m.createdAt, "d MMM, h:mm a")}</p>
+                <p className={cn("mt-1 text-[11px]", mine ? "text-white/60" : "text-ink-muted")}>{fmtDate(m.createdAt, "dateTime")}</p>
               </div>
             </li>
           );

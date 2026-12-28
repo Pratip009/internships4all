@@ -39,7 +39,7 @@ export async function draftListingAction(input: z.input<typeof listingInput>): P
     const company = await Company.findOne({ owner: me.id }).select("name industry description size location").lean();
     const draft = await aiJson<ListingDraft>({
       system:
-        "You write clear, honest internship listings for Indian employers. Plain English, specific, no hype or buzzwords, no emojis. Never invent stipend, location or company facts beyond what is given. Address the reader as 'you'.",
+        "You write clear, honest internship listings for employers in Jersey City and Hudson County, New Jersey. Plain US English, specific, no hype or buzzwords, no emojis. Never invent pay, location or company facts beyond what is given. Address the reader as 'you'.",
       prompt: `Company: ${company?.name ?? "Unknown"} (${company?.industry ?? ""}, ${company?.size ?? ""} people, ${company?.location ?? ""})
 About the company: ${(company?.description ?? "").slice(0, 800)}
 
@@ -58,7 +58,7 @@ Draft the listing.`,
           requirements: { type: "array", items: { type: "string" }, description: "3–6 realistic requirements for a student." },
           perks: { type: "array", items: { type: "string" }, description: "2–4 perks such as certificate, mentorship, flexible hours. Only typical ones." },
           skills: { type: "array", items: { type: "string" }, description: "4–8 short skill names." },
-          qualifications: { type: "string", description: "Who is eligible, e.g. 'Open to 2nd–4th year B.Tech/BCA students'." },
+          qualifications: { type: "string", description: "Who is eligible, e.g. 'Open to current college students and medical assistant trainees'." },
         },
         required: ["summary", "description", "responsibilities", "requirements", "perks", "skills", "qualifications"],
       },

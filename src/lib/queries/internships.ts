@@ -5,23 +5,19 @@ import { Company, Internship, type InternshipDoc, Application, StudentProfile } 
 import { escapeRegex, toInt } from "@/lib/utils";
 import { PAGE_SIZE } from "@/lib/constants";
 import { computeMatch } from "@/lib/match";
+import { siteToday } from "@/lib/dates";
+import { expandFields } from "@/lib/taxonomy-defaults";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 const many = (v: string | string[] | undefined) => (Array.isArray(v) ? v : v ? v.split(",") : []).filter(Boolean);
 
 export const LIST_FIELDS =
-  "title slug summary company workMode location stipend durationMonths deadline skills category experienceLevel featured publishedAt applicationsCount openings";
+  "title slug summary company workMode location stipend durationMonths deadline skills category jobType experienceLevel featured publishedAt applicationsCount openings";
 
 /** Only listings a student can actually see and apply to. */
 export function liveFilter(): FilterQuery<InternshipDoc> {
-  return { status: "published", deadline: { $gte: startOfToday() } };
-}
-
-function startOfToday() {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d;
+  return { status: "published", deadline: { $gte: siteToday() } };
 }
 
 export async function searchInternships(sp: SearchParams, extra: FilterQuery<InternshipDoc> = {}) {
@@ -47,13 +43,16 @@ export async function searchInternships(sp: SearchParams, extra: FilterQuery<Int
   if (pay === "paid") filter["stipend.paid"] = true;
   if (pay === "unpaid") filter["stipend.paid"] = false;
   const minStipend = toInt(first(sp.minStipend), 0);
-  if (minStipend > 0) and.push({ "stipend.paid": true, $or: [{ "stipend.max": { $gte: minStipend } }, { "stipend.min": { $gte: minStipend } }] });
+  if (minStipend > 0) and.push({ "stipend.paid": true, "stipend.period": "hour", $or: [{ "stipend.max": { $gte: minStipend } }, { "stipend.min": { $gte: minStipend } }] });
 
   const maxDuration = toInt(first(sp.duration), 0);
   if (maxDuration > 0) filter.durationMonths = { $lte: maxDuration };
 
   const categories = many(sp.category);
-  if (categories.length) filter.category = { $in: categories };
+  if (categories.length) filter.category = { $in: expandFields(categories) };
+  const type = first(sp.type);
+  if (type === "externship") filter.jobType = "externship";
+  if (type === "internship") filter.jobType = { $ne: "externship" };
   const industry = first(sp.industry);
   if (industry) filter.industry = industry;
   const level = first(sp.level);
@@ -94,7 +93,7 @@ export async function recommendedFor(userId: string, limit = 6) {
 
   const or: FilterQuery<InternshipDoc>[] = [];
   if (skills.length) or.push({ skills: { $in: skills.map((s) => new RegExp(`^${escapeRegex(s)}$`, "i")) } });
-  if (prefs?.categories?.length) or.push({ category: { $in: prefs.categories } });
+  if (prefs?.categories?.length) or.push({ category: { $in: expandFields(prefs.categories) } });
 
   const base = { ...liveFilter(), _id: { $nin: exclude } };
   const pool = await Internship.find(or.length ? { ...base, $or: or } : base)

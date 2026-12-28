@@ -60,7 +60,7 @@ export function CompanyForm({ company, industries, defaultEmail }: { company: C 
               </option>
             ))}
           </Select>
-          <Input name="location" label="Office location" required defaultValue={c.location} error={fe.location} placeholder="Koramangala, Bengaluru" />
+          <Input name="location" label="Office location" required defaultValue={c.location} error={fe.location} placeholder="Journal Square, Jersey City" />
           <Input name="foundedYear" label="Founded" type="number" optional defaultValue={c.foundedYear ?? ""} min={1800} max={2100} error={fe.foundedYear} />
         </div>
 

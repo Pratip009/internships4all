@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarPlus, Star } from "lucide-react";
+import { siteDay, siteTime } from "@/lib/dates";
 import { updateApplicationStatusAction, scheduleInterviewAction, addNoteAction, setRatingAction, markViewedAction } from "@/lib/actions/employer";
 import { Select, Textarea, Input } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -52,7 +53,6 @@ export function InterviewScheduler({ id, existing }: { id: string; existing?: { 
     if (state.ok) setOpen(false);
   }, [state]);
   const at = existing?.at ? new Date(existing.at) : null;
-  const pad = (n: number) => String(n).padStart(2, "0");
   const fe = state.fieldErrors ?? {};
   return (
     <>
@@ -61,10 +61,9 @@ export function InterviewScheduler({ id, existing }: { id: string; existing?: { 
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title={at ? "Reschedule interview" : "Schedule an interview"}>
         <form action={action} className="space-y-4">
-          <input type="hidden" name="tz" value="+05:30" />
           <div className="grid grid-cols-2 gap-3">
-            <Input name="date" type="date" label="Date" required defaultValue={at ? `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}` : ""} min={new Date().toISOString().slice(0, 10)} error={fe.date} />
-            <Input name="time" type="time" label="Time (IST)" required defaultValue={at ? `${pad(at.getHours())}:${pad(at.getMinutes())}` : "11:00"} error={fe.time} />
+            <Input name="date" type="date" label="Date" required defaultValue={at ? siteDay(at) : ""} min={siteDay()} error={fe.date} />
+            <Input name="time" type="time" label="Time (Eastern)" required defaultValue={at ? siteTime(at) : "11:00"} error={fe.time} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Select name="mode" label="Format" value={mode} onChange={(e) => setMode(e.target.value)}>

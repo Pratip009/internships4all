@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { format, formatDistanceToNowStrict } from "date-fns";
+import { formatDistanceToNowStrict } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { CalendarClock, Video, Phone, MapPin } from "lucide-react";
 import { requireRole } from "@/lib/session";
 import { Application, StudentProfile, Internship } from "@/lib/models";
@@ -93,14 +94,14 @@ export default async function StudentHome() {
               return (
                 <Link key={String(a._id)} href={`/student/applications/${a._id}`} className="flex gap-4 rounded-panel border-2 border-marigold bg-paper-raised p-4 hover:bg-marigold-soft/40">
                   <div className="flex w-14 shrink-0 flex-col items-center justify-center rounded-[12px] bg-ink py-2 text-white">
-                    <span className="text-xs uppercase text-marigold">{format(a.interview!.at!, "MMM")}</span>
-                    <span className="font-display text-2xl font-bold leading-none">{format(a.interview!.at!, "d")}</span>
+                    <span className="text-xs uppercase text-marigold">{fmtDate(a.interview!.at!, "month")}</span>
+                    <span className="font-display text-2xl font-bold leading-none">{fmtDate(a.interview!.at!, "day")}</span>
                   </div>
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{a.internship?.title}</p>
                     <p className="truncate text-sm text-ink-muted">{a.company?.name}</p>
                     <p className="mt-1 flex items-center gap-1.5 text-sm font-medium">
-                      <Icon size={14} /> {format(a.interview!.at!, "EEE, h:mm a")} · in {formatDistanceToNowStrict(a.interview!.at!)}
+                      <Icon size={14} /> {fmtDate(a.interview!.at!, "weekdayTime")} · in {formatDistanceToNowStrict(a.interview!.at!)}
                     </p>
                   </div>
                 </Link>

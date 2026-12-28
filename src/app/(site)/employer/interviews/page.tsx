@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { format, isToday, isTomorrow } from "date-fns";
+import { fmtDate, relativeDay } from "@/lib/dates";
 import { Video, Phone, MapPin } from "lucide-react";
 import { requireRole } from "@/lib/session";
 import { Company, Application } from "@/lib/models";
@@ -24,12 +24,12 @@ export default async function Interviews() {
   const groups = new Map<string, typeof apps>();
   for (const a of apps) {
     const d = a.interview!.at!;
-    const key = isToday(d) ? "Today" : isTomorrow(d) ? "Tomorrow" : format(d, "EEEE d MMMM");
+    const key = relativeDay(d) ?? fmtDate(d, "weekdayLong");
     groups.set(key, [...(groups.get(key) ?? []), a]);
   }
   return (
     <>
-      <PageHeader title="Interviews" description="Upcoming interviews, in order. Times are in IST." />
+      <PageHeader title="Interviews" description="Upcoming interviews, in order. Times are New Jersey time (Eastern)." />
       {apps.length ? (
         <div className="space-y-8">
           {[...groups.entries()].map(([day, list]) => (
@@ -41,7 +41,7 @@ export default async function Interviews() {
                   return (
                     <li key={String(a._id)}>
                       <Link href={`/employer/applications/${a._id}`} className="flex items-center gap-4 p-4 hover:bg-paper">
-                        <span className="w-20 shrink-0 font-display text-lg font-bold">{format(a.interview!.at!, "h:mm a")}</span>
+                        <span className="w-20 shrink-0 font-display text-lg font-bold">{fmtDate(a.interview!.at!, "time")}</span>
                         <Avatar src={a.student?.image} name={a.snapshot?.name} size={40} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold">{a.snapshot?.name}</span>

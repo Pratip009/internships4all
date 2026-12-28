@@ -2,17 +2,17 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
+import { appUrl } from "@/lib/utils";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
-const url = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(url),
-  title: { default: "Internships4all — Internships for every student, everywhere", template: "%s · Internships4all" },
-  description: "Find paid, remote and on-site internships from verified companies. Apply in minutes and track every application.",
-  openGraph: { type: "website", siteName: "Internships4all" },
+  metadataBase: new URL(appUrl()),
+  title: { default: "Internships4all — Internships and externships in Hudson County, NJ", template: "%s · Internships4all" },
+  description: "Find paid internships and healthcare externships in Jersey City and Hudson County from verified companies. Apply in minutes and track every application.",
+  openGraph: { type: "website", siteName: "Internships4all", locale: "en_US" },
   twitter: { card: "summary_large_image" },
   applicationName: "Internships4all",
 };
@@ -24,7 +24,7 @@ export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${body.variable}`}>
+    <html lang="en-US" className={`${display.variable} ${body.variable}`}>
       <body className="min-h-screen">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-field focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
           Skip to content

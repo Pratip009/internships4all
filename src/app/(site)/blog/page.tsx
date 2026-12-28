@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { format } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { connectDB } from "@/lib/db";
 import { Post } from "@/lib/models";
 import { EmptyState } from "@/components/ui/empty";
@@ -34,7 +34,7 @@ export default async function Blog() {
               <h2 className="font-display text-3xl font-bold leading-tight tracking-[-0.02em] group-hover:underline group-hover:decoration-marigold group-hover:decoration-4 group-hover:underline-offset-4">{lead.title}</h2>
               <p className="mt-3 text-ink-soft">{lead.excerpt}</p>
               <p className="mt-4 text-sm text-ink-muted">
-                {lead.publishedAt && format(lead.publishedAt, "d MMM yyyy")} · {lead.readMinutes} min read
+                {lead.publishedAt && fmtDate(lead.publishedAt, "date")} · {lead.readMinutes} min read
               </p>
             </div>
           </Link>

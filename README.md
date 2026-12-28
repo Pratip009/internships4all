@@ -31,6 +31,23 @@ npm run dev                      # http://localhost:3000
 Demo logins (after `--demo`): `employer@demo.internships4all.test` / `student@demo.internships4all.test`, password `DemoPass123`.
 **Delete the demo accounts before going live.**
 
+## Moving an existing database to the US
+
+Cities, fields and the About, Contact and legal pages live in MongoDB, so deploying new code doesn't change them.
+
+```bash
+npm run migrate:us                  # shows what would change, changes nothing
+npm run migrate:us -- --apply       # makes the changes, after saving a backup file
+npm run migrate:us -- --apply --legal   # also publishes scripts/legal/*.md
+```
+
+- Set `SUPPORT_EMAIL` (and optionally `SUPPORT_PHONE`) first; the Contact page is skipped without an email.
+- Indian cities are switched off, not deleted. Pages someone has already rewritten are left alone.
+- Live listings with rupee pay go back to draft until the employer sets US hourly pay.
+- `--legal` refuses to run until every `[BRACKETED]` item in `scripts/legal/` is filled in. Have a New Jersey lawyer review both files first.
+
+Pay rules are in `src/lib/constants.ts` (`MIN_HOURLY_PAY`): review the minimum every January. All dates and times are shown in New Jersey time (`src/lib/dates.ts`).
+
 ## Smart features
 
 | Feature | Who | How it works |
@@ -82,7 +99,7 @@ Demo logins (after `--demo`): `employer@demo.internships4all.test` / `student@de
 2. Nothing else to configure. Photos, logos and blog images are public. **Resumes are uploaded as private (`authenticated`) files** and are only ever served through `/api/files/resume`, which checks that the viewer is the student, an employer they applied to, or an admin.
 
 ### Daily jobs (cron)
-`vercel.json` calls `/api/cron/daily` at 03:00 UTC (08:30 IST). Set `CRON_SECRET` to a long random string — Vercel sends it automatically. It:
+`vercel.json` calls `/api/cron/daily` at 13:00 UTC (8:00 am Eastern in winter, 9:00 am in summer). Set `CRON_SECRET` to a long random string — Vercel sends it automatically. It:
 - closes listings past their deadline and tells the employer,
 - reminds students about saved listings closing within 48 hours,
 - emails a digest of new listings matching each student's skills.

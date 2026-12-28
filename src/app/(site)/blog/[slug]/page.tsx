@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { format } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { ArrowLeft } from "lucide-react";
 import { connectDB } from "@/lib/db";
 import { Post } from "@/lib/models";
@@ -29,7 +29,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
       </Link>
       <h1 className="mt-6 font-display text-[40px] font-bold leading-[1.08] tracking-[-0.03em]">{p.title}</h1>
       <p className="mt-4 text-sm text-ink-muted">
-        {p.publishedAt && format(p.publishedAt, "d MMMM yyyy")} · {p.readMinutes} min read
+        {p.publishedAt && fmtDate(p.publishedAt, "long")} · {p.readMinutes} min read
       </p>
       {p.cover?.url && <Image src={p.cover.url} alt="" width={1200} height={700} className="mt-8 w-full rounded-panel" priority />}
       <Markdown source={p.body} className="mt-10" />

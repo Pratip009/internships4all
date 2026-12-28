@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDate } from "@/lib/dates";
 import { useActionState, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Plus, Trash2, Eye, Download } from "lucide-react";
@@ -78,8 +79,8 @@ export function ProfileEditor({
         </div>
         <div id="headline" className="grid gap-5 sm:grid-cols-2">
           <Input label="Headline" value={p.headline} onChange={(e) => set("headline", e.target.value)} maxLength={140} placeholder="Final-year CS student who loves building web apps" wrapperClassName="sm:col-span-2" error={fe.headline} />
-          <Input id="contact" label="Phone" type="tel" value={p.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+91 98765 43210" error={fe.phone} hint="Only shared with companies you apply to." />
-          <Input label="Location" value={p.location} onChange={(e) => set("location", e.target.value)} placeholder="Pune, Maharashtra" list="loc-list" error={fe.location} />
+          <Input id="contact" label="Phone" type="tel" value={p.phone} onChange={(e) => set("phone", e.target.value)} placeholder="(201) 555-0100" error={fe.phone} hint="Only shared with companies you apply to." />
+          <Input label="Location" value={p.location} onChange={(e) => set("location", e.target.value)} placeholder="Jersey City, NJ" list="loc-list" error={fe.location} />
           <datalist id="loc-list">
             {locations.map((l) => (
               <option key={l} value={l} />
@@ -97,7 +98,7 @@ export function ProfileEditor({
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{resumeFile.name}</p>
-              {resumeFile.uploadedAt && <p className="text-sm text-ink-muted">Uploaded {new Date(resumeFile.uploadedAt).toLocaleDateString("en-IN")}</p>}
+              {resumeFile.uploadedAt && <p className="text-sm text-ink-muted">Uploaded {fmtDate(resumeFile.uploadedAt)}</p>}
             </div>
             <div className="flex flex-wrap gap-2">
               <a href={`/api/files/resume?student=${user.id}`} target="_blank" rel="noopener" className="inline-flex h-8 items-center gap-1.5 rounded-field border border-line px-3 text-sm font-semibold hover:border-ink/40">
@@ -151,9 +152,9 @@ export function ProfileEditor({
           render={(e, up, err) => (
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Institution" value={e.institution} onChange={(x) => up({ institution: x.target.value })} error={err("institution")} />
-              <Input label="Degree" value={e.degree} onChange={(x) => up({ degree: x.target.value })} placeholder="B.Tech, BBA, Class XII…" error={err("degree")} />
+              <Input label="Degree" value={e.degree} onChange={(x) => up({ degree: x.target.value })} placeholder="Medical Assistant certificate, AAS, BS…" error={err("degree")} />
               <Input label="Field of study" optional value={e.field} onChange={(x) => up({ field: x.target.value })} />
-              <Input label="Grade" optional value={e.grade} onChange={(x) => up({ grade: x.target.value })} placeholder="8.4 CGPA or 86%" />
+              <Input label="Grade" optional value={e.grade} onChange={(x) => up({ grade: x.target.value })} placeholder="3.6 GPA" />
               <Input label="Start year" type="number" optional value={yv(e.startYear)} onChange={(x) => up({ startYear: (x.target.value ? Number(x.target.value) : undefined) as never })} />
               <Input label="End year" type="number" optional value={yv(e.endYear)} onChange={(x) => up({ endYear: (x.target.value ? Number(x.target.value) : undefined) as never })} />
             </div>
@@ -220,7 +221,7 @@ export function ProfileEditor({
       </Block>
 
       <Block id="achievements" title="Achievements" description="Hackathon wins, scholarships, rankings, leadership roles.">
-        <TagInput value={p.achievements ?? []} onChange={(v) => set("achievements", v)} max={20} placeholder="e.g. Winner, Smart India Hackathon 2025" />
+        <TagInput value={p.achievements ?? []} onChange={(v) => set("achievements", v)} max={20} placeholder="e.g. Dean's List 2026" />
       </Block>
 
       <Block id="links" title="Links">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { format, formatDistanceToNowStrict } from "date-fns";
+import { formatDistanceToNowStrict } from "date-fns";
+import { fmtDay } from "@/lib/dates";
 import { requireRole } from "@/lib/session";
 import { Company, Internship, Application } from "@/lib/models";
 import { PageHeader } from "@/components/layout/dash-shell";
@@ -111,7 +112,7 @@ export default async function EmployerHome() {
                     <td className="px-4 py-3 text-right tabular-nums">{l.views}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{l.applicationsCount}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{l.views ? `${((l.applicationsCount / l.views) * 100).toFixed(1)}%` : "—"}</td>
-                    <td className="px-4 py-3 text-ink-muted">{format(l.deadline, "d MMM")}</td>
+                    <td className="px-4 py-3 text-ink-muted">{fmtDay(l.deadline, "short")}</td>
                   </tr>
                 ))}
               </tbody>

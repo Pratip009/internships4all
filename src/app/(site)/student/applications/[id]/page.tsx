@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidObjectId } from "mongoose";
-import { format } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { CalendarClock, ExternalLink, FileText, MapPin, Phone, Video, PartyPopper } from "lucide-react";
 import { requireRole } from "@/lib/session";
 import { Application, Message } from "@/lib/models";
@@ -50,7 +50,7 @@ export default async function ApplicationDetail({ params, searchParams }: { para
               <Link href={`/companies/${app.company?.slug}`} className="hover:underline">
                 {app.company?.name}
               </Link>{" "}
-              · Applied {format(app.createdAt, "d MMM yyyy")}
+              · Applied {fmtDate(app.createdAt, "date")}
             </p>
           </div>
         </div>
@@ -74,7 +74,7 @@ export default async function ApplicationDetail({ params, searchParams }: { para
           <dl className="mt-4 grid gap-4 sm:grid-cols-3">
             <div>
               <dt className="text-sm text-ink-muted">When</dt>
-              <dd className="font-semibold">{format(iv.at, "EEEE d MMMM, h:mm a")}</dd>
+              <dd className="font-semibold">{fmtDate(iv.at, "meeting")}</dd>
             </div>
             <div>
               <dt className="text-sm text-ink-muted">Length</dt>

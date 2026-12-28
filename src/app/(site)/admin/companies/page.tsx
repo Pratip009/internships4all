@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { format } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { Company } from "@/lib/models";
 import { PageHeader } from "@/components/layout/dash-shell";
 import { CompanyLogo } from "@/components/ui/avatar";
@@ -55,7 +55,7 @@ export default async function AdminCompanies({ searchParams }: { searchParams: P
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{co.name}</span>
                   <span className="block truncate text-sm text-ink-muted">
-                    {co.owner?.name} · {co.owner?.email} · {co.industry || "No industry"} · joined {format(co.createdAt, "d MMM yyyy")}
+                    {co.owner?.name} · {co.owner?.email} · {co.industry || "No industry"} · joined {fmtDate(co.createdAt, "date")}
                   </span>
                 </span>
                 {co.featured && <Badge tone="warn">Featured</Badge>}

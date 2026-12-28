@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { differenceInCalendarDays } from "date-fns";
-import { BadgeCheck, Clock, IndianRupee, MapPin } from "lucide-react";
+import { daysUntil, fmtDay } from "@/lib/dates";
+import { BadgeCheck, Banknote, Clock, MapPin } from "lucide-react";
 import { CompanyLogo } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { SaveButton } from "./save-button";
@@ -19,6 +20,7 @@ export type ListingLite = {
   durationMonths: number;
   deadline: Date | string;
   skills?: string[] | null;
+  jobType?: string | null;
   featured?: boolean | null;
   publishedAt?: Date | string | null;
   company?: { name?: string | null; slug?: string | null; logo?: { url?: string | null } | null; verificationStatus?: string | null } | unknown;
@@ -27,12 +29,12 @@ export type ListingLite = {
 const MODE = { remote: "Remote", onsite: "On-site", hybrid: "Hybrid" } as Record<string, string>;
 
 export function deadlineLabel(deadline: Date | string) {
-  const days = differenceInCalendarDays(new Date(deadline), new Date());
+  const days = daysUntil(deadline);
   if (days < 0) return { text: "Closed", urgent: false };
   if (days === 0) return { text: "Closes today", urgent: true };
   if (days === 1) return { text: "Closes tomorrow", urgent: true };
   if (days <= 5) return { text: `${days} days left`, urgent: true };
-  return { text: `Apply by ${new Date(deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`, urgent: false };
+  return { text: `Apply by ${fmtDay(deadline, "short")}`, urgent: false };
 }
 
 export function InternshipRow({ item, saved, signedInStudent, matched, match }: { item: ListingLite; saved?: boolean; signedInStudent?: boolean; matched?: string[]; match?: MatchResult }) {
@@ -50,6 +52,7 @@ export function InternshipRow({ item, saved, signedInStudent, matched, match }: 
               {item.title}
             </Link>
           </h3>
+          {item.jobType === "externship" && <Badge tone="neutral">Externship</Badge>}
           {item.featured && <Badge tone="warn">Featured</Badge>}
           {isNew && !item.featured && <Badge tone="info">New</Badge>}
           {match && <MatchBadge score={match.score} />}
@@ -64,8 +67,8 @@ export function InternshipRow({ item, saved, signedInStudent, matched, match }: 
             {item.workMode === "remote" ? "Remote" : `${MODE[item.workMode]}, ${item.location}`}
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-            <IndianRupee size={15} className="text-ink-muted" />
-            {formatStipend(item.stipend as never).replace("₹", "")}
+            <Banknote size={15} className="text-ink-muted" />
+            {formatStipend(item.stipend as never)}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Clock size={15} />

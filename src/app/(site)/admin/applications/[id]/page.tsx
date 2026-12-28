@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidObjectId } from "mongoose";
-import { format } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { ArrowLeft, FileText } from "lucide-react";
 import { Application, Message, Report } from "@/lib/models";
 import { RouteTracker } from "@/components/ui/route-tracker";
@@ -37,7 +37,7 @@ export default async function AdminApplication({ params }: { params: Promise<{ i
         <Link href={`/admin/companies/${a.company?._id}`} className="font-medium text-ink hover:underline">
           {a.company?.name}
         </Link>{" "}
-        on {format(a.createdAt, "d MMM yyyy")} <StatusPill status={a.status} />
+        on {fmtDate(a.createdAt, "date")} <StatusPill status={a.status} />
         {reports.length > 0 && <Badge tone="bad">Reported</Badge>}
       </p>
       <div className="mt-6 rounded-panel border border-line bg-paper-raised px-5 py-6 sm:px-8">
@@ -64,7 +64,7 @@ export default async function AdminApplication({ params }: { params: Promise<{ i
             {messages.map((m) => (
               <li key={String(m._id)} className="rounded-field bg-paper-sunk px-3 py-2 text-sm">
                 <span className="font-semibold">{m.senderRole === "student" ? "Student" : "Employer"}</span>{" "}
-                <span className="text-ink-muted">{format(m.createdAt, "d MMM, h:mm a")}</span>
+                <span className="text-ink-muted">{fmtDate(m.createdAt, "dateTime")}</span>
                 <p className="mt-0.5 whitespace-pre-line">{m.body}</p>
               </li>
             ))}

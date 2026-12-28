@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidObjectId } from "mongoose";
-import { format } from "date-fns";
+import { fmtDate } from "@/lib/dates";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Company, Internship, Report } from "@/lib/models";
 import { CompanyLogo } from "@/components/ui/avatar";
@@ -53,7 +53,7 @@ export default async function AdminCompany({ params }: { params: Promise<{ id: s
             ["LinkedIn", c.socials?.linkedin || "—"],
             ["Industry / size", `${c.industry || "—"} · ${c.size || "—"}`],
             ["Location", c.location || "—"],
-            ["Joined", format(c.createdAt, "d MMM yyyy")],
+            ["Joined", fmtDate(c.createdAt, "date")],
             ["Email domain matches website", c.website && c.contactEmail && c.website.includes(c.contactEmail.split("@")[1] ?? "§") ? "Yes" : "No — check manually"],
           ].map(([k, v]) => (
             <div key={k}>
@@ -80,7 +80,7 @@ export default async function AdminCompany({ params }: { params: Promise<{ id: s
                 <span>
                   <span className="block font-medium">{l.title}</span>
                   <span className="text-sm text-ink-muted">
-                    {l.applicationsCount} applicants · {format(l.createdAt, "d MMM yyyy")}
+                    {l.applicationsCount} applicants · {fmtDate(l.createdAt, "date")}
                   </span>
                 </span>
                 <ListingStatus status={l.status} />

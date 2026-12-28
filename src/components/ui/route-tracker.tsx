@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROUTE_STOPS, STATUS_META, type ApplicationStatus } from "@/lib/constants";
@@ -69,7 +70,7 @@ export function RouteTracker({
             return (
               <li key={stop} className={cn("px-0.5 text-[12px] leading-tight sm:text-[13px]", i <= current ? "font-semibold text-ink" : "text-ink-muted")}>
                 {stop === "offered" && s === "hired" ? "Hired" : STATUS_META[stop].label}
-                {d && <span className="mt-0.5 block font-normal text-ink-muted">{new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>}
+                {d && <span className="mt-0.5 block font-normal text-ink-muted">{fmtDate(d, "short")}</span>}
               </li>
             );
           })}
