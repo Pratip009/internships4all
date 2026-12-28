@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 export function MatchBadge({ score, className }: { score: number; className?: string }) {
-  const tone = score >= 80 ? "bg-moss-soft text-moss" : score >= 60 ? "bg-sky-soft text-sky" : score >= 40 ? "bg-marigold-soft text-[#7A5B00]" : "bg-paper-sunk text-ink-muted";
+  const tone = score >= 80 ? "bg-moss-soft text-moss" : score >= 60 ? "bg-sky-soft text-sky" : score >= 40 ? "bg-marigold-soft text-[#9A2A10]" : "bg-paper-sunk text-ink-muted";
   return (
     <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold", tone, className)} title="How well your profile fits this internship">
       <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>

@@ -28,7 +28,7 @@ export function RouteTracker({
   const dateFor = (stop: ApplicationStatus) => timeline.find((t) => t.status === stop)?.at;
 
   return (
-    <div className={cn("relative", compact ? "pt-1" : "pt-2")} aria-label={`Application status: ${STATUS_META[s]?.label ?? status}`}>
+    <div className={cn("relative", compact ? "pt-1" : "pt-2")} role="group" aria-label={`Application status: ${STATUS_META[s]?.label ?? status}`}>
       <div className={cn("relative mx-3", compact ? "h-6" : "h-8")}>
         <div className="absolute left-0 right-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-line" />
         <div

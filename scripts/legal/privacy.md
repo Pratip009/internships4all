@@ -9,6 +9,7 @@ Internships4all is operated by [LEGAL ENTITY NAME], 591 Summit Avenue, Jersey Ci
 - **Applications:** the listings you apply to, your answers, cover letters, messages and interview details.
 - **Employer details:** company information and the listings you post.
 - **Activity on the site:** listings you view or save, and alerts you create.
+- **How you found us:** the campaign or website that first brought you here, kept in a cookie for 30 days and saved to your account if you sign up. We also count page visits without identifying you.
 
 ## How we use it
 

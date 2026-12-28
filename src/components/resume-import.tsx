@@ -195,7 +195,7 @@ function Review({ parsed: p, source, onDone }: { parsed: ParsedResume; source: s
 export function ResumeScore({ feedback, source }: { feedback: ResumeFeedback; source: string }) {
   const [open, setOpen] = useState(false);
   const s = feedback.score;
-  const color = s >= 80 ? "#1F8A5B" : s >= 60 ? "#2F5BD3" : s >= 40 ? "#B88A00" : "#C8384F";
+  const color = s >= 80 ? "#17734A" : s >= 60 ? "#1A47E5" : s >= 40 ? "#C23A1B" : "#C8384F";
   return (
     <div className="rounded-panel border border-line bg-paper-raised p-5">
       <div className="flex items-center gap-4">

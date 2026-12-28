@@ -46,7 +46,7 @@ export function DashShell({ nav, title, children }: { nav: DashNavItem[]; title:
                 >
                   <Icon size={18} className={active ? "text-marigold" : ""} />
                   <span className="flex-1">{i.label}</span>
-                  {!!i.badge && <span className={cn("rounded-full px-1.5 text-[11px] font-bold", active ? "bg-marigold text-ink" : "bg-marigold-soft text-[#7A5B00]")}>{i.badge}</span>}
+                  {!!i.badge && <span className={cn("rounded-full px-1.5 text-[11px] font-bold", active ? "bg-marigold text-ink" : "bg-marigold-soft text-[#9A2A10]")}>{i.badge}</span>}
                 </Link>
               );
             })}

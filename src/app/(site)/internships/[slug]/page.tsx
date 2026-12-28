@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fmtDay, siteToday } from "@/lib/dates";
+import { WORK_AUTHORIZATION } from "@/lib/constants";
 import { DEFAULT_TAXONOMY } from "@/lib/taxonomy-defaults";
-import { BadgeCheck, Briefcase, CalendarDays, Clock, Globe, DollarSign, GraduationCap, MapPin, Users } from "lucide-react";
+import { BadgeCheck, Briefcase, CalendarDays, Clock, Globe, DollarSign, GraduationCap, MapPin, TrainFront, Users } from "lucide-react";
 import { connectDB } from "@/lib/db";
 import { Internship, Application, Company } from "@/lib/models";
 import { getCurrentUser } from "@/lib/session";
@@ -100,10 +101,12 @@ export default async function InternshipPage({ params }: { params: Promise<{ slu
 
   const facts = [
     { icon: GraduationCap, label: "Type", value: i.jobType === "externship" ? "Externship" : "Internship" },
-    { icon: DollarSign, label: "Pay", value: formatStipend(i.stipend) },
+    { icon: DollarSign, label: "Pay", value: formatStipend(i.stipend) + (i.academicCredit ? " + academic credit" : "") },
     { icon: Clock, label: "Duration", value: `${i.durationMonths} ${i.durationMonths === 1 ? "month" : "months"}` },
     { icon: MapPin, label: "Where", value: i.workMode === "remote" ? "Remote" : `${MODE[i.workMode]} · ${i.location}` },
     { icon: CalendarDays, label: "Starts", value: i.startDate ? fmtDay(i.startDate, "date") : "Immediately" },
+    ...(i.hoursPerWeek ? [{ icon: Clock, label: "Hours", value: `${i.hoursPerWeek} a week` }] : []),
+    ...(i.commute && i.workMode !== "remote" ? [{ icon: TrainFront, label: "Getting there", value: i.commute }] : []),
     { icon: Users, label: "Openings", value: String(i.openings) },
     { icon: Briefcase, label: "Experience", value: LEVEL[i.experienceLevel] ?? "" },
   ];
@@ -113,7 +116,7 @@ export default async function InternshipPage({ params }: { params: Promise<{ slu
       {open && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
 
       {(isOwner || isAdmin) && i.status !== "published" && (
-        <div className="mb-6 rounded-panel bg-marigold-soft px-4 py-3 text-sm text-[#7A5B00]">
+        <div className="mb-6 rounded-panel bg-marigold-soft px-4 py-3 text-sm text-[#9A2A10]">
           Preview — this listing is <strong>{i.status}</strong> and isn't visible to students.
           {i.moderationNote && <span className="block pt-1">Reviewer note: {i.moderationNote}</span>}
         </div>
@@ -146,6 +149,7 @@ export default async function InternshipPage({ params }: { params: Promise<{ slu
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
             <ShareButton title={i.title} />
             <ReportButton targetType="internship" target={String(i._id)} signedIn={!!user} />
+            {i.grantEligible && <Badge tone="info">May qualify for NJ internship grant</Badge>}
             <span className="text-sm text-ink-muted">{i.applicationsCount} applicant{i.applicationsCount === 1 ? "" : "s"}</span>
           </div>
 
@@ -173,6 +177,15 @@ export default async function InternshipPage({ params }: { params: Promise<{ slu
                 ))}
               </ul>
               {i.qualifications && <PlainText text={i.qualifications} className="prose-brand mt-4" />}
+            </section>
+          )}
+          {(i.workAuthorization || (i.healthRequirements?.length ?? 0) > 0) && (
+            <section className="mt-10">
+              <h2 className="mb-3 font-display text-xl font-semibold">Before you start</h2>
+              <ul className="prose-brand list-disc space-y-1.5 pl-5">
+                {i.workAuthorization && <li>{WORK_AUTHORIZATION.find((w) => w.value === i.workAuthorization)?.label}</li>}
+                {i.healthRequirements?.map((h) => <li key={h}>{h}</li>)}
+              </ul>
             </section>
           )}
           <section className="mt-10">

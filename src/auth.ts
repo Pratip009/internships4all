@@ -6,6 +6,7 @@ import { authConfig } from "./auth.config";
 import { connectDB } from "@/lib/db";
 import { User } from "@/lib/models";
 import { emailField } from "@/lib/validation";
+import { signupSource } from "@/lib/signup-source";
 import { sendWelcomeEmail } from "@/lib/email/send";
 
 class UnverifiedEmail extends CredentialsSignin {
@@ -68,6 +69,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
           emailVerified: new Date(),
           providers: ["google"],
           role: null,
+          ...(await signupSource()),
           lastLoginAt: new Date(),
         });
         sendWelcomeEmail(dbUser.email, dbUser.name).catch(() => {});

@@ -13,7 +13,7 @@ import { uniqueInternshipSlug, alertMatchingStudents } from "@/lib/internship-se
 import { invalid, optUrl, reqStr, str, jsonField, emailField, type ActionState } from "@/lib/validation";
 import { EMPLOYER_SETTABLE, STATUS_META, type ApplicationStatus } from "@/lib/constants";
 import { appUrl } from "@/lib/utils";
-import { MAX_HOURLY_PAY, MIN_HOURLY_PAY } from "@/lib/constants";
+import { HEALTH_REQUIREMENTS, MAX_HOURLY_PAY, MIN_HOURLY_PAY } from "@/lib/constants";
 import { fmtDate, fromSiteTime, siteToday } from "@/lib/dates";
 import { safe } from "./_safe";
 
@@ -132,6 +132,11 @@ const internshipSchema = z
     paid: z.enum(["yes", "no"]),
     stipendMin: hourlyPay,
     stipendMax: hourlyPay,
+    academicCredit: z.literal("on").optional(),
+    hoursPerWeek: z.union([z.literal("").transform(() => undefined), z.coerce.number().int("Use a whole number.").min(1, "Enter 1 to 40 hours.").max(40, "Enter 1 to 40 hours.")]).optional(),
+    commute: str(120).default(""),
+    workAuthorization: z.enum(["", "authorized", "cpt_opt"]).default(""),
+    grantEligible: z.literal("on").optional(),
     deadline: z.string().min(1, "Set an application deadline."),
   })
   .superRefine((v, ctx) => {
@@ -157,7 +162,7 @@ export async function saveInternshipAction(internshipId: string | null, _: Actio
   const intent = fd.get("intent") === "publish" ? "publish" : "draft";
 
   let savedId = "";
-  const res = await safe(async () => {
+  const res = await safe(async (): Promise<ActionState> => {
     const me = await actionUser("employer");
     const company = await myCompany(me.id);
     const d = parsed.data;
@@ -167,6 +172,8 @@ export async function saveInternshipAction(internshipId: string | null, _: Actio
 
     let doc = internshipId ? await Internship.findOne({ _id: internshipId, company: company._id }) : null;
     if (internshipId && !doc) throw new ActionError("Listing not found.");
+    if (intent === "publish" && d.paid === "no" && d.academicCredit !== "on" && company.industry !== "Non-profit")
+      return { ok: false, fieldErrors: { paid: "Unpaid roles must offer academic credit, unless you're a nonprofit. Add pay, or tick academic credit if a school is giving it." }, error: "Check the highlighted fields." };
     const fields = {
       title: d.title,
       summary: d.summary || d.description.slice(0, 200),
@@ -186,6 +193,12 @@ export async function saveInternshipAction(internshipId: string | null, _: Actio
       durationMonths: d.durationMonths,
       startDate: d.startDate ? new Date(d.startDate) : undefined,
       stipend: d.paid === "yes" ? { paid: true, min: d.stipendMin, max: d.stipendMax || d.stipendMin, period: "hour" } : { paid: false, min: 0, max: 0, period: "hour" },
+      academicCredit: d.academicCredit === "on",
+      hoursPerWeek: d.hoursPerWeek,
+      commute: d.commute,
+      workAuthorization: d.workAuthorization,
+      healthRequirements: HEALTH_REQUIREMENTS.filter((h) => fd.getAll("healthRequirements").includes(h)),
+      grantEligible: d.paid === "yes" && d.grantEligible === "on",
       deadline,
       questions: questions.data.map((q) => ({ ...(q._id && isValidObjectId(q._id) ? { _id: q._id } : {}), prompt: q.prompt, required: q.required, kind: q.kind })),
     };

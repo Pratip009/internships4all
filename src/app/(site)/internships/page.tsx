@@ -56,7 +56,7 @@ export default async function InternshipsPage({ searchParams }: { searchParams: 
               )}
             </p>
             <div className="flex items-center gap-2">
-              {isStudent && <SaveSearchButton />}
+              {total > 0 && (isStudent || !user) && <SaveSearchButton signedIn={isStudent} />}
               <Suspense>
                 <SortSelect />
               </Suspense>
@@ -71,11 +71,14 @@ export default async function InternshipsPage({ searchParams }: { searchParams: 
           ) : (
             <EmptyState
               title="No internships match these filters"
-              body="Remove a filter or two, or search for a broader skill. Turn on alerts in your profile and we'll tell you when a match is posted."
+              body="Remove a filter or two, or search for a broader skill. Or set an alert and we'll email you when a match is posted."
               action={
-                <ButtonLink href="/internships" variant="outline">
-                  Clear all filters
-                </ButtonLink>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {(isStudent || !user) && <SaveSearchButton signedIn={isStudent} />}
+                  <ButtonLink href="/internships" variant="outline" size="sm">
+                    Clear all filters
+                  </ButtonLink>
+                </div>
               }
             />
           )}

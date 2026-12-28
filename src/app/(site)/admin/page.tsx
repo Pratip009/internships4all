@@ -26,7 +26,7 @@ async function daily(model: typeof User | typeof Application, match: Record<stri
 
 export default async function AdminHome() {
   const now = siteToday();
-  const [students, employers, companies, internships, live, expired, pendingListings, apps, pendingCompanies, openReports, signups, appsDaily, statusAgg, topListings] = await Promise.all([
+  const [students, employers, companies, internships, live, expired, pendingListings, apps, pendingCompanies, openReports, signups, appsDaily, statusAgg, topListings, sources] = await Promise.all([
     User.countDocuments({ role: "student" }),
     User.countDocuments({ role: "employer" }),
     Company.countDocuments({ verificationStatus: "approved" }),
@@ -41,6 +41,12 @@ export default async function AdminHome() {
     daily(Application),
     Application.aggregate<{ _id: string; n: number }>([{ $group: { _id: "$status", n: { $sum: 1 } } }]),
     Internship.find({ status: "published" }).sort({ applicationsCount: -1 }).limit(5).select("title applicationsCount views").populate<{ company: { name: string } }>("company", "name").lean(),
+    User.aggregate<{ _id: string; n: number; students: number; employers: number }>([
+      { $match: { signupSource: { $nin: [null, ""] } } },
+      { $group: { _id: "$signupSource", n: { $sum: 1 }, students: { $sum: { $cond: [{ $eq: ["$role", "student"] }, 1, 0] } }, employers: { $sum: { $cond: [{ $eq: ["$role", "employer"] }, 1, 0] } } } },
+      { $sort: { n: -1 } },
+      { $limit: 10 },
+    ]),
   ]);
   const totalApps = statusAgg.reduce((s, x) => s + x.n, 0) || 1;
 
@@ -97,6 +103,22 @@ export default async function AdminHome() {
                 </li>
               ))}
           </ul>
+        </Section>
+        <Section title="Where sign-ups come from">
+          {sources.length ? (
+            <ul className="divide-y divide-line rounded-panel border border-line bg-paper-raised">
+              {sources.map((s) => (
+                <li key={s._id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                  <span className="truncate font-medium">{s._id === "direct" ? "Direct visit" : s._id}</span>
+                  <span className="shrink-0 tabular-nums text-ink-muted">
+                    {s.students} applicant{s.students === 1 ? "" : "s"}, {s.employers} employer{s.employers === 1 ? "" : "s"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-ink-muted">Sources appear here as new people sign up. Add ?utm_source=instagram to links you share.</p>
+          )}
         </Section>
         <Section title="Most applied-to listings">
           <ol className="divide-y divide-line rounded-panel border border-line bg-paper-raised">

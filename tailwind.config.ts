@@ -5,13 +5,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: { DEFAULT: "#16213E", soft: "#2B3A5E", muted: "#5B6478" },
+        ink: { DEFAULT: "#0B1220", soft: "#2B3A5E", muted: "#4A5470" },
         paper: { DEFAULT: "#F5F6FA", raised: "#FFFFFF", sunk: "#ECEEF4" },
         line: "#DCE0EA",
-        marigold: { DEFAULT: "#F2B705", soft: "#FCEFC2", deep: "#B88A00" },
-        moss: { DEFAULT: "#1F8A5B", soft: "#DDF2E7" },
+        // Brand orange. Kept under its old name so existing classes keep working.
+        marigold: { DEFAULT: "#FF5C39", soft: "#FFE7E0", deep: "#C23A1B" },
+        moss: { DEFAULT: "#17734A", soft: "#DDF2E7" },
         rose: { DEFAULT: "#C8384F", soft: "#FADDE2" },
-        sky: { DEFAULT: "#2F5BD3", soft: "#E1E8FB" },
+        sky: { DEFAULT: "#1A47E5", soft: "#EEF2FF", deep: "#1236B8" },
       },
       fontFamily: {
         display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],

@@ -31,7 +31,7 @@ export function MobileNav({ links, signedIn }: { links: { href: string; label: s
             ))}
             {!signedIn && (
               <div className="mt-6 grid gap-2">
-                <Link href="/register" className="rounded-field bg-marigold px-4 py-3 text-center font-semibold text-ink">
+                <Link href="/register" className="rounded-field bg-sky px-4 py-3 text-center font-semibold text-white">
                   Create a free account
                 </Link>
                 <Link href="/login" className="rounded-field border border-line px-4 py-3 text-center font-semibold">

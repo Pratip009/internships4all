@@ -13,6 +13,17 @@ export const JOB_TYPES = [
   { value: "externship", label: "Externship" },
 ] as const;
 
+export const HEALTH_REQUIREMENTS = ["Immunization records", "TB test", "Background check", "Drug screening", "CPR/BLS certification", "HIPAA training", "Liability insurance"] as const;
+
+export const WORK_AUTHORIZATION = [
+  { value: "", label: "Not specified" },
+  { value: "authorized", label: "Must be authorized to work in the US" },
+  { value: "cpt_opt", label: "Must be authorized to work in the US; CPT and OPT students welcome" },
+] as const;
+
+/** New Jersey Career Accelerator Internship Grant Program: rules for employers. Check each year. */
+export const GRANT_RULES_URL = "https://www.nj.gov/highereducation/documents/pdf/caigp/CAIGPEligibilityandRequirements2026.pdf";
+
 /** Lowest hourly pay a paid listing can offer: New Jersey's minimum wage for most employers from January 1, 2027. Review every January. */
 export const MIN_HOURLY_PAY = 16.48;
 export const MAX_HOURLY_PAY = 500;

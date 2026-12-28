@@ -43,7 +43,7 @@ export function InternshipFilters({ categories, industries, locations }: Props) 
         ))}
       </Group>
       <Group title="Location">
-        <select value={sp.get("location") ?? ""} onChange={(e) => setOne("location", e.target.value)} className="h-10 w-full rounded-field border border-line bg-paper-raised px-3 text-[15px]">
+        <select aria-label="Location" value={sp.get("location") ?? ""} onChange={(e) => setOne("location", e.target.value)} className="h-10 w-full rounded-field border border-line bg-paper-raised px-3 text-[15px]">
           <option value="">Any place</option>
           {locations.map((l) => (
             <option key={l} value={l}>
@@ -58,7 +58,7 @@ export function InternshipFilters({ categories, industries, locations }: Props) 
           onChange={(v) => setOne("pay", v)}
           options={[["", "Any"], ["paid", "Paid"], ["unpaid", "Unpaid"]]}
         />
-        <select value={sp.get("minStipend") ?? ""} onChange={(e) => setOne("minStipend", e.target.value)} className="mt-2 h-10 w-full rounded-field border border-line bg-paper-raised px-3 text-[15px]">
+        <select aria-label="Minimum pay" value={sp.get("minStipend") ?? ""} onChange={(e) => setOne("minStipend", e.target.value)} className="mt-2 h-10 w-full rounded-field border border-line bg-paper-raised px-3 text-[15px]">
           <option value="">Any amount</option>
           {[17, 20, 25, 30, 40].map((n) => (
             <option key={n} value={n}>
@@ -87,7 +87,7 @@ export function InternshipFilters({ categories, industries, locations }: Props) 
         </div>
       </Group>
       <Group title="Industry">
-        <select value={sp.get("industry") ?? ""} onChange={(e) => setOne("industry", e.target.value)} className="h-10 w-full rounded-field border border-line bg-paper-raised px-3 text-[15px]">
+        <select aria-label="Industry" value={sp.get("industry") ?? ""} onChange={(e) => setOne("industry", e.target.value)} className="h-10 w-full rounded-field border border-line bg-paper-raised px-3 text-[15px]">
           <option value="">Any industry</option>
           {industries.map((l) => (
             <option key={l} value={l}>

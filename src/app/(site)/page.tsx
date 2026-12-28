@@ -15,6 +15,8 @@ import { MIN_ROLES_TO_SHOW_COUNT } from "@/lib/constants";
 import { expandFields } from "@/lib/taxonomy-defaults";
 import { SearchSuggest } from "@/components/search-suggest";
 
+export const metadata = { alternates: { canonical: "/", languages: { "en-US": "/", es: "/es" } } };
+
 export default async function Home() {
   await connectDB();
   const user = await getCurrentUser();
@@ -96,17 +98,15 @@ export default async function Home() {
           </div>
         </div>
         <div className="border-t border-line bg-paper-raised/60">
-          <dl className="mx-auto flex max-w-7xl flex-wrap gap-x-12 gap-y-3 px-4 py-5 text-sm sm:px-6">
+          <div className="mx-auto flex max-w-7xl flex-wrap gap-x-12 gap-y-3 px-4 py-5 text-sm sm:px-6">
             {showCounts ? (
               <>
                 <div className="flex items-baseline gap-2">
-                  <dt className="sr-only">Open internships</dt>
-                  <dd className="font-display text-2xl font-bold">{liveCount.toLocaleString("en-US")}</dd>
+                  <span className="font-display text-2xl font-bold">{liveCount.toLocaleString("en-US")}</span>
                   <span className="text-ink-muted">open roles</span>
                 </div>
                 <div className="flex items-baseline gap-2">
-                  <dt className="sr-only">Verified companies</dt>
-                  <dd className="font-display text-2xl font-bold">{companyCount.toLocaleString("en-US")}</dd>
+                  <span className="font-display text-2xl font-bold">{companyCount.toLocaleString("en-US")}</span>
                   <span className="text-ink-muted">verified companies</span>
                 </div>
               </>
@@ -118,7 +118,7 @@ export default async function Home() {
             <div className="flex items-center gap-2 text-ink-muted">
               <ShieldCheck size={18} className="text-moss" /> Students never pay to apply
             </div>
-          </dl>
+          </div>
         </div>
       </section>
 

@@ -5,7 +5,7 @@ const tones = {
   neutral: "bg-paper-sunk text-ink-soft",
   info: "bg-sky-soft text-sky",
   good: "bg-moss-soft text-moss",
-  warn: "bg-marigold-soft text-[#7A5B00]",
+  warn: "bg-marigold-soft text-[#9A2A10]",
   bad: "bg-rose-soft text-rose",
   dark: "bg-ink text-white",
 } as const;

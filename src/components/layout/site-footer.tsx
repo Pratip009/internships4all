@@ -4,7 +4,7 @@ import { Brand } from "./brand";
 const cols = [
   { title: "Students", links: [["Browse internships", "/internships"], ["Companies hiring", "/companies"], ["Career guides", "/blog"], ["Create a profile", "/register?role=student"]] },
   { title: "Employers", links: [["Why hire here", "/for-employers"], ["Post an internship", "/register?role=employer"], ["Employer sign in", "/login"]] },
-  { title: "Company", links: [["About us", "/p/about"], ["Contact", "/p/contact"], ["FAQ", "/faq"]] },
+  { title: "Company", links: [["About us", "/p/about"], ["Contact", "/p/contact"], ["FAQ", "/faq"], ["Español", "/es"]] },
   { title: "Legal", links: [["Privacy policy", "/p/privacy"], ["Terms & conditions", "/p/terms"]] },
 ];
 

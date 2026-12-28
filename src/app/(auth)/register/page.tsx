@@ -14,6 +14,10 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
         Already have one?{" "}
         <Link href="/login" className="font-semibold text-sky hover:underline">
           Sign in
+        </Link>{" "}
+        ·{" "}
+        <Link href="/es/registro" lang="es" className="font-semibold text-sky underline">
+          Español
         </Link>
       </p>
       <div className="mt-8">

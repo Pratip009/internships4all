@@ -22,7 +22,7 @@ export default async function EmployerLayout({ children }: { children: React.Rea
       {company?.suspended ? (
         <div className="mb-6 rounded-panel bg-rose-soft px-5 py-4 text-sm text-rose">Your company account is suspended. Listings are hidden. Contact support to resolve this.</div>
       ) : !company || company.verificationStatus === "incomplete" ? (
-        <div className="mb-6 rounded-panel bg-marigold-soft px-5 py-4 text-sm text-[#5C4500]">
+        <div className="mb-6 rounded-panel bg-marigold-soft px-5 py-4 text-sm text-[#6B1F0D]">
           Set up your company profile to start posting.{" "}
           <Link href="/employer/company" className="font-semibold underline underline-offset-4">
             Set up company

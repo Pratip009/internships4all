@@ -13,6 +13,9 @@ const userSchema = new Schema(
     providers: { type: [String], default: [] },
     status: { type: String, enum: ["active", "blocked"], default: "active", index: true },
     blockedReason: { type: String, default: "" },
+    /** Where they first came from: a campaign tag, the referring site, or "direct". */
+    signupSource: { type: String, default: "", maxlength: 120 },
+    signupCampaign: { type: String, default: "", maxlength: 120 },
     lastLoginAt: Date,
     passwordChangedAt: Date,
     notificationPrefs: {

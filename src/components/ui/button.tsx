@@ -3,7 +3,7 @@ import { forwardRef, type ButtonHTMLAttributes, type ComponentProps } from "reac
 import { cn } from "@/lib/utils";
 
 const variants = {
-  primary: "bg-marigold text-ink hover:bg-[#E5AC00] active:bg-marigold-deep active:text-white",
+  primary: "bg-sky text-white hover:bg-sky-deep active:bg-sky-deep",
   dark: "bg-ink text-white hover:bg-ink-soft",
   outline: "border border-line bg-paper-raised text-ink hover:border-ink/40",
   ghost: "text-ink hover:bg-paper-sunk",

@@ -48,6 +48,14 @@ npm run migrate:us -- --apply --legal   # also publishes scripts/legal/*.md
 
 Pay rules are in `src/lib/constants.ts` (`MIN_HOURLY_PAY`): review the minimum every January. All dates and times are shown in New Jersey time (`src/lib/dates.ts`).
 
+## Tracking and Spanish pages
+
+- **Page visits:** Vercel Web Analytics. Turn it on in the Vercel project under Analytics.
+- **Sign-up sources:** add `?utm_source=instagram&utm_campaign=launch` to links you share. Results show on the admin overview.
+- **Google Search Console:** set `GOOGLE_SITE_VERIFICATION`, redeploy, verify, then submit `/sitemap.xml`.
+- **Spanish:** `/es`, `/es/empleadores` and `/es/registro`. Form text is in `src/lib/register-text.ts`.
+- **Internship grant:** the rules link is `GRANT_RULES_URL` in `src/lib/constants.ts`. Check it each year.
+
 ## Smart features
 
 | Feature | Who | How it works |

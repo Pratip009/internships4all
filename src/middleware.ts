@@ -6,7 +6,7 @@ const { auth } = NextAuth(authConfig);
 
 const ROLE_AREAS: Record<string, string> = { "/student": "student", "/employer": "employer", "/admin": "admin" };
 const SIGNED_IN_ONLY = ["/notifications", "/settings", "/onboarding", "/dashboard"];
-const AUTH_PAGES = ["/login", "/register"];
+const AUTH_PAGES = ["/login", "/register", "/es/registro"];
 
 export default auth((req) => {
   const { pathname, search } = req.nextUrl;

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import { Toaster } from "sonner";
+import { Analytics } from "@vercel/analytics/next";
+import { SourceTracker } from "@/components/source-tracker";
 import "./globals.css";
 import { appUrl } from "@/lib/utils";
 
@@ -14,10 +16,11 @@ export const metadata: Metadata = {
   description: "Find paid internships and healthcare externships in Jersey City and Hudson County from verified companies. Apply in minutes and track every application.",
   openGraph: { type: "website", siteName: "Internships4all", locale: "en_US" },
   twitter: { card: "summary_large_image" },
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
   applicationName: "Internships4all",
 };
 
-export const viewport: Viewport = { themeColor: "#16213E", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#1A47E5", width: "device-width", initialScale: 1 };
 
 // Every page reads live data from MongoDB.
 export const dynamic = "force-dynamic";
@@ -30,6 +33,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
+        <SourceTracker />
+        <Analytics />
         <Toaster position="bottom-right" toastOptions={{ classNames: { toast: "!rounded-panel !border-line !font-sans" } }} />
       </body>
     </html>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Sparkles, Loader2 } from "lucide-react";
 import { draftListingAction } from "@/lib/actions/ai";
@@ -13,15 +13,16 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormMessage } from "@/components/ui/form-message";
 import { useActionToast } from "@/components/ui/use-action-toast";
-import { DURATIONS, JOB_TYPES, MAX_HOURLY_PAY, MIN_HOURLY_PAY } from "@/lib/constants";
+import { DURATIONS, GRANT_RULES_URL, HEALTH_REQUIREMENTS, JOB_TYPES, MAX_HOURLY_PAY, MIN_HOURLY_PAY, WORK_AUTHORIZATION } from "@/lib/constants";
 import { siteDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { useKeepOnReset } from "@/components/ui/use-keep-on-reset";
 
 type Q = { _id?: string; prompt: string; required: boolean; kind: "short" | "long" | "yesno" };
 export type InternshipFormValues = {
   title: string; summary: string; description: string; responsibilities: string; requirements: string; perks: string; qualifications: string;
   category: string; industry: string; jobType: string; experienceLevel: string; workMode: string; location: string; openings: number; durationMonths: number;
-  startDate: string; paid: "yes" | "no"; stipendMin: number; stipendMax: number; deadline: string; skills: string[]; questions: Q[];
+  startDate: string; paid: "yes" | "no"; stipendMin: number; stipendMax: number; academicCredit: boolean; hoursPerWeek: number; commute: string; workAuthorization: string; healthRequirements: string[]; grantEligible: boolean; deadline: string; skills: string[]; questions: Q[];
 };
 
 const SKILL_SUGGESTIONS = ["Communication", "JavaScript", "React", "Python", "Figma", "Excel", "SQL", "Content writing", "SEO", "Social media", "Data analysis", "Node.js"];
@@ -55,14 +56,7 @@ export function InternshipForm({
 
   const section = "space-y-5 border-t border-line pt-8";
   const formRef = useRef<HTMLFormElement>(null);
-  // React resets a form after its action runs, which would wipe the listing when there's an error to fix.
-  // It has to be a native listener: React's own onReset doesn't fire for that reset.
-  useEffect(() => {
-    const form = formRef.current;
-    const keep = (e: Event) => e.preventDefault();
-    form?.addEventListener("reset", keep);
-    return () => form?.removeEventListener("reset", keep);
-  }, []);
+  useKeepOnReset(formRef);
   const [aiOpen, setAiOpen] = useState(false);
   const [notes, setNotes] = useState("");
   const [drafting, startDraft] = useTransition();
@@ -179,8 +173,31 @@ export function InternshipForm({
             ))}
           </Select>
           <Input name="startDate" label="Start date" type="date" optional defaultValue={initial.startDate} min={today} hint="Leave empty for “Immediately”." />
+          <Input name="hoursPerWeek" label="Hours per week" type="number" min={1} max={40} optional defaultValue={initial.hoursPerWeek || ""} error={fe.hoursPerWeek} />
+          {mode !== "remote" && <Input name="commute" label="Getting there" optional maxLength={120} defaultValue={initial.commute} placeholder="5 min walk from Journal Square PATH" hint="Nearest PATH, light rail or bus stop." />}
           <Input name="deadline" label="Apply by" type="date" required defaultValue={initial.deadline} min={live ? undefined : today} error={fe.deadline} />
         </div>
+      </div>
+
+      <div className={section}>
+        <h2 className="font-display text-lg font-semibold">Requirements to start</h2>
+        <Select name="workAuthorization" label="Work authorization" defaultValue={initial.workAuthorization}>
+          {WORK_AUTHORIZATION.map((w) => (
+            <option key={w.value} value={w.value}>
+              {w.label}
+            </option>
+          ))}
+        </Select>
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">
+            Health and safety checks <span className="ml-1 font-normal text-ink-muted">optional, mostly for clinical roles</span>
+          </legend>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {HEALTH_REQUIREMENTS.map((h) => (
+              <Checkbox key={h} name="healthRequirements" value={h} label={h} defaultChecked={initial.healthRequirements.includes(h)} />
+            ))}
+          </div>
+        </fieldset>
       </div>
 
       <div className={section}>
@@ -198,7 +215,25 @@ export function InternshipForm({
             <Input name="stipendMax" label="To ($ per hour)" type="number" min={MIN_HOURLY_PAY} max={MAX_HOURLY_PAY} step="0.01" optional defaultValue={initial.stipendMax || ""} error={fe.stipendMax} />
           </div>
         ) : (
-          <p className="rounded-field bg-marigold-soft px-3.5 py-2.5 text-sm text-[#5C4500]">Post unpaid roles only for academic credit or at a nonprofit. Unpaid internships at for-profit companies can break US wage law. Never ask applicants for payment.</p>
+          <p className="rounded-field bg-marigold-soft px-3.5 py-2.5 text-sm text-[#6B1F0D]">Post unpaid roles only for academic credit or at a nonprofit. Unpaid internships at for-profit companies can break US wage law. Never ask applicants for payment.</p>
+        )}
+        {fe.paid && <p role="alert" className="text-sm text-rose">{fe.paid}</p>}
+        <Checkbox name="academicCredit" label="Offers academic credit" description="A school has agreed to give credit for this role." defaultChecked={initial.academicCredit} />
+        {paid === "yes" && (
+          <Checkbox
+            name="grantEligible"
+            label="May qualify for New Jersey's internship grant"
+            description="For college students and recent graduates paid as your own W-2 employees. You apply to the state yourself."
+            defaultChecked={initial.grantEligible}
+          />
+        )}
+        {paid === "yes" && (
+          <p className="text-sm text-ink-muted">
+            <a href={GRANT_RULES_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-sky underline">
+              Read the state's grant rules
+            </a>{" "}
+            before you tick this. Staffing agencies can't apply.
+          </p>
         )}
       </div>
 

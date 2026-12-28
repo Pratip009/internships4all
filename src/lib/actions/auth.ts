@@ -15,6 +15,7 @@ import { ActionError, actionUser, dashboardPath } from "@/lib/session";
 import { deleteUserCascade } from "@/lib/cascade";
 import { emailField, passwordField, invalid, reqStr, type ActionState } from "@/lib/validation";
 import { safeRedirectPath } from "@/lib/utils";
+import { signupSource } from "@/lib/signup-source";
 import { safe } from "./_safe";
 
 const TOO_MANY = "Too many attempts. Wait a few minutes and try again.";
@@ -48,7 +49,7 @@ export async function registerAction(_: ActionState, fd: FormData): Promise<Acti
       }
       return { ok: false, fieldErrors: { email: "An account with this email exists. Sign in instead." }, error: "That email is already registered." };
     }
-    const user = await User.create({ name, email, password: await bcrypt.hash(password, 12), role, providers: ["credentials"] });
+    const user = await User.create({ name, email, password: await bcrypt.hash(password, 12), role, providers: ["credentials"], ...(await signupSource()) });
     if (role === "student") await StudentProfile.create({ user: user._id });
     const token = await createToken(user._id, "verify");
     await sendVerificationEmail(email, name, token);

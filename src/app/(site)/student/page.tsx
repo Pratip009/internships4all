@@ -55,7 +55,7 @@ export default async function StudentHome() {
           <div className="relative h-24 w-24" aria-label={`Profile ${percent}% complete`}>
             <svg viewBox="0 0 36 36" className="h-24 w-24 -rotate-90">
               <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.15)" strokeWidth="3.5" />
-              <circle cx="18" cy="18" r="15.5" fill="none" stroke="#F2B705" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(percent / 100) * 97.4} 97.4`} />
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="#FF5C39" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(percent / 100) * 97.4} 97.4`} />
             </svg>
             <span className="absolute inset-0 flex items-center justify-center font-display text-2xl font-bold">{percent}%</span>
           </div>
